@@ -1,0 +1,268 @@
+package com.etnalink.dominio;
+
+import com.etnalink.generator.ClockProvider;
+import com.etnalink.observer.ObserverCorsa;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Viaggio programmato su una linea, con uno specifico autobus e autista assegnati.
+ * Fa da Subject (Observer Pattern) e Creator delle istanze di Notifica.
+ */
+public class Corsa {
+
+    private String codice;
+    private String tipologia; // DI_LINEA, ON_DEMAND
+    private String cadenza; // GIORNALIERA, SETTIMANALE, MENSILE, UNICA
+    private LocalDateTime dataOraPartenza;
+    private LocalDateTime dataOraArrivoPrevisto;
+    private LocalDateTime terminePrenotazione;
+    private String stato; // PROGRAMMATA, MODIFICATA, ANNULLATA, COMPLETATA
+    private Linea linea;
+    private Autobus autobus;
+    private Autista autista;
+
+    private List<Posto> postiDisponibili = new ArrayList<>();
+    private List<Prenotazione> prenotazioni = new ArrayList<>();
+    private List<ObserverCorsa> observers = new ArrayList<>();
+    private List<Notifica> notificheGenerate = new ArrayList<>();
+
+    public Corsa(String codice, String tipologia, String cadenza,
+                 LocalDateTime dataOraPartenza, LocalDateTime dataOraArrivoPrevisto,
+                 LocalDateTime terminePrenotazione, String stato,
+                 Linea linea, Autobus autobus, Autista autista) {
+        this.codice = codice;
+        this.tipologia = tipologia;
+        this.cadenza = cadenza;
+        this.dataOraPartenza = dataOraPartenza;
+        this.dataOraArrivoPrevisto = dataOraArrivoPrevisto;
+        this.terminePrenotazione = terminePrenotazione;
+        this.stato = stato;
+        this.linea = linea;
+        this.autobus = autobus;
+        this.autista = autista;
+    }
+
+    /**
+     * Clona la configurazione fisica dei posti dell'autobus assegnato,
+     * popolando i posti disponibili per la corsa (RD2).
+     */
+    public void clonaMappaPosti(Autobus autobus) {
+        this.postiDisponibili.clear();
+        if (autobus != null && autobus.getMappaPosti() != null) {
+            for (Posto p : autobus.getMappaPosti()) {
+                this.postiDisponibili.add(new Posto(p));
+            }
+        }
+    }
+
+    /**
+     * Verifica se uno specifico numero di posto risulta libero e prenotabile sulla corsa.
+     */
+    public boolean isPostoLibero(int numeroPosto) {
+        boolean presenteNeiDisponibili = postiDisponibili.stream()
+                .anyMatch(p -> p.getNumero() == numeroPosto);
+        if (!presenteNeiDisponibili) {
+            return false;
+        }
+
+        boolean giaPrenotato = prenotazioni.stream()
+                .anyMatch(pr -> "VALIDA".equalsIgnoreCase(pr.getStato()) &&
+                                pr.getPosto() != null &&
+                                pr.getPosto().getNumero() == numeroPosto);
+        return !giaPrenotato;
+    }
+
+    /**
+     * Restituisce il posto disponibile corrispondente al numero specificato,
+     * oppure null se il posto non risulta tra quelli attualmente disponibili.
+     */
+    public Posto getPosto(int numeroPosto) {
+        return postiDisponibili.stream()
+                .filter(p -> p.getNumero() == numeroPosto)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Riserva il posto rimuovendolo dalla collezione dei posti disponibili.
+     */
+    public Posto occupaPosto(int numeroPosto) {
+        for (int i = 0; i < postiDisponibili.size(); i++) {
+            Posto p = postiDisponibili.get(i);
+            if (p.getNumero() == numeroPosto) {
+                return postiDisponibili.remove(i);
+            }
+        }
+        throw new IllegalStateException("Posto " + numeroPosto + " non disponibile.");
+    }
+
+    /**
+     * Libera il posto reinserendolo nella collezione dei posti disponibili.
+     */
+    public void liberaPosto(int numeroPosto) {
+        boolean giaPresente = postiDisponibili.stream().anyMatch(p -> p.getNumero() == numeroPosto);
+        if (!giaPresente && autobus != null) {
+            autobus.getMappaPosti().stream()
+                    .filter(p -> p.getNumero() == numeroPosto)
+                    .findFirst()
+                    .ifPresent(p -> postiDisponibili.add(new Posto(p)));
+        }
+    }
+
+    public void addObserver(ObserverCorsa o) {
+        if (o != null && !observers.contains(o)) {
+            observers.add(o);
+        }
+    }
+
+    public void removeObserver(ObserverCorsa o) {
+        observers.remove(o);
+    }
+
+    /**
+     * Crea l'istanza di Notifica, la memorizza nello storico delle notifiche generate
+     * e la recapita a ciascun osservatore registrato.
+     */
+    public void notifyObservers(String oggetto, String messaggio) {
+        Notifica notifica = new Notifica(oggetto, messaggio, ClockProvider.getInstance().now());
+        notificheGenerate.add(notifica);
+        for (ObserverCorsa observer : observers) {
+            observer.riceviNotifica(notifica);
+        }
+    }
+
+    public String getCodice() {
+        return codice;
+    }
+
+    public void setCodice(String codice) {
+        this.codice = codice;
+    }
+
+    public String getTipologia() {
+        return tipologia;
+    }
+
+    public void setTipologia(String tipologia) {
+        this.tipologia = tipologia;
+    }
+
+    public String getCadenza() {
+        return cadenza;
+    }
+
+    public void setCadenza(String cadenza) {
+        this.cadenza = cadenza;
+    }
+
+    public LocalDateTime getDataOraPartenza() {
+        return dataOraPartenza;
+    }
+
+    public void setDataOraPartenza(LocalDateTime dataOraPartenza) {
+        this.dataOraPartenza = dataOraPartenza;
+    }
+
+    public LocalDateTime getDataOraArrivoPrevisto() {
+        return dataOraArrivoPrevisto;
+    }
+
+    public void setDataOraArrivoPrevisto(LocalDateTime dataOraArrivoPrevisto) {
+        this.dataOraArrivoPrevisto = dataOraArrivoPrevisto;
+    }
+
+    public LocalDateTime getTerminePrenotazione() {
+        return terminePrenotazione;
+    }
+
+    public void setTerminePrenotazione(LocalDateTime terminePrenotazione) {
+        this.terminePrenotazione = terminePrenotazione;
+    }
+
+    public String getStato() {
+        return stato;
+    }
+
+    public void setStato(String stato) {
+        this.stato = stato;
+    }
+
+    public Linea getLinea() {
+        return linea;
+    }
+
+    public void setLinea(Linea linea) {
+        this.linea = linea;
+    }
+
+    public Autobus getAutobus() {
+        return autobus;
+    }
+
+    public void setAutobus(Autobus autobus) {
+        this.autobus = autobus;
+    }
+
+    public Autista getAutista() {
+        return autista;
+    }
+
+    public void setAutista(Autista autista) {
+        this.autista = autista;
+    }
+
+    public List<Posto> getPostiDisponibili() {
+        return postiDisponibili;
+    }
+
+    public void setPostiDisponibili(List<Posto> postiDisponibili) {
+        this.postiDisponibili = postiDisponibili;
+    }
+
+    public List<Prenotazione> getPrenotazioni() {
+        return prenotazioni;
+    }
+
+    public void setPrenotazioni(List<Prenotazione> prenotazioni) {
+        this.prenotazioni = prenotazioni;
+    }
+
+    public void aggiungiPrenotazione(Prenotazione prenotazione) {
+        if (prenotazione != null && !prenotazioni.contains(prenotazione)) {
+            prenotazioni.add(prenotazione);
+        }
+    }
+
+    public List<ObserverCorsa> getObservers() {
+        return observers;
+    }
+
+    public void setObservers(List<ObserverCorsa> observers) {
+        this.observers = observers;
+    }
+
+    public List<Notifica> getNotificheGenerate() {
+        return notificheGenerate;
+    }
+
+    public void setNotificheGenerate(List<Notifica> notificheGenerate) {
+        this.notificheGenerate = notificheGenerate;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Corsa)) return false;
+        Corsa corsa = (Corsa) o;
+        return Objects.equals(codice, corsa.codice);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codice);
+    }
+}
