@@ -18,11 +18,31 @@ public class Viaggiatore extends Utente implements ObserverCorsa {
     private Abbonamento abbonamentoAttivo;
     private List<Prenotazione> prenotazioni = new ArrayList<>();
     private List<Notifica> notifiche = new ArrayList<>();
+    private List<VoucherIndennizzo> vouchers = new ArrayList<>();
 
     public Viaggiatore(String nome, String cognome, String email, String password,
                        String codiceFiscale, LocalDate dataNascita) {
         super(nome, cognome, email, password, codiceFiscale);
         this.dataNascita = dataNascita;
+    }
+
+    public void aggiungiVoucher(VoucherIndennizzo voucher) {
+        if (voucher != null && !vouchers.contains(voucher)) {
+            vouchers.add(voucher);
+        }
+    }
+
+    public double getCreditoTotaleVoucher() {
+        double tot = vouchers.stream().mapToDouble(VoucherIndennizzo::getImporto).sum();
+        return Math.round(tot * 100.0) / 100.0;
+    }
+
+    public List<VoucherIndennizzo> getVouchers() {
+        return vouchers;
+    }
+
+    public void setVouchers(List<VoucherIndennizzo> vouchers) {
+        this.vouchers = vouchers;
     }
 
     @Override
