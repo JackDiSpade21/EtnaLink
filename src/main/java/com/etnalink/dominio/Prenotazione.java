@@ -1,10 +1,17 @@
 package com.etnalink.dominio;
 
+import com.etnalink.state.IStatoPrenotazione;
+import com.etnalink.state.PrenotazioneAnnullataState;
+import com.etnalink.state.PrenotazioneConvalidataState;
+import com.etnalink.state.PrenotazioneIndennizzataState;
+import com.etnalink.state.PrenotazioneValidaState;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
  * Titolo di viaggio emesso a fronte di una prenotazione di posto valida su una corsa.
+ * Governa il proprio ciclo di vita tramite lo State Pattern (IStatoPrenotazione).
  */
 public class Prenotazione {
 
@@ -12,7 +19,8 @@ public class Prenotazione {
     private String modalita; // BIGLIETTO_SINGOLO, ABBONAMENTO
     private double importoPagato;
     private LocalDateTime dataOraEmissione;
-    private String stato; // VALIDA, ANNULLATA
+    private String stato; // VALIDA, CONVALIDATA, INDENNIZZATA, ANNULLATA
+    private IStatoPrenotazione statoObj;
     private Viaggiatore viaggiatore;
     private Corsa corsa;
     private Tratta tratta;
@@ -27,12 +35,54 @@ public class Prenotazione {
         this.modalita = modalita;
         this.importoPagato = importoPagato;
         this.dataOraEmissione = dataOraEmissione;
-        this.stato = stato;
+        setStato(stato);
         this.viaggiatore = viaggiatore;
         this.corsa = corsa;
         this.tratta = tratta;
         this.posto = posto;
         this.abbonamentoUtilizzato = abbonamentoUtilizzato;
+    }
+
+    private IStatoPrenotazione resolveState(String nomeStato) {
+        if (nomeStato == null) {
+            return new PrenotazioneValidaState();
+        }
+        switch (nomeStato.trim().toUpperCase()) {
+            case "CONVALIDATA":
+                return new PrenotazioneConvalidataState();
+            case "INDENNIZZATA":
+                return new PrenotazioneIndennizzataState();
+            case "ANNULLATA":
+                return new PrenotazioneAnnullataState();
+            case "VALIDA":
+            default:
+                return new PrenotazioneValidaState();
+        }
+    }
+
+    public void convalida(int postoOccupato) {
+        this.statoObj.convalida(this, postoOccupato);
+    }
+
+    public void erogaIndennizzo(double importoVoucher) {
+        this.statoObj.erogaIndennizzo(this, importoVoucher);
+    }
+
+    public void annulla() {
+        this.statoObj.annulla(this);
+    }
+
+    public IStatoPrenotazione getStatoObj() {
+        return statoObj;
+    }
+
+    public void setStatoObj(IStatoPrenotazione statoObj) {
+        this.statoObj = statoObj != null ? statoObj : new PrenotazioneValidaState();
+        this.stato = this.statoObj.getNomeStato();
+    }
+
+    public void setStato(IStatoPrenotazione nuovoStato) {
+        setStatoObj(nuovoStato);
     }
 
     public String getCodice() {
@@ -72,7 +122,8 @@ public class Prenotazione {
     }
 
     public void setStato(String stato) {
-        this.stato = stato;
+        this.statoObj = resolveState(stato);
+        this.stato = this.statoObj.getNomeStato();
     }
 
     public Viaggiatore getViaggiatore() {
