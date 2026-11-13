@@ -17,6 +17,9 @@ class GeneratorTest {
         CodiceAbbonamentoGenerator.getInstance().reset();
         CodiceCorsaGenerator.getInstance().reset();
         CodicePrenotazioneGenerator.getInstance().reset();
+        CodiceLineaGenerator.getInstance().reset();
+        CodicePoliticaGenerator.getInstance().reset();
+        CodiceVoucherGenerator.getInstance().reset();
     }
 
     @Test
@@ -44,5 +47,17 @@ class GeneratorTest {
         CodicePrenotazioneGenerator prnGen = CodicePrenotazioneGenerator.getInstance();
         assertEquals("PRN-0001", prnGen.generateCodice());
         assertEquals("PRN-0002", prnGen.generateCodice());
+
+        CodiceLineaGenerator linGen = CodiceLineaGenerator.getInstance();
+        assertEquals("LIN-0001", linGen.generateCodice());
+        assertEquals("LIN-0002", linGen.generateCodice());
+
+        CodicePoliticaGenerator polGen = CodicePoliticaGenerator.getInstance();
+        assertEquals("POL-0001", polGen.generateCodice());
+        assertEquals("POL-0002", polGen.generateCodice());
+
+        CodiceVoucherGenerator vchGen = CodiceVoucherGenerator.getInstance();
+        assertEquals("VCH-0001", vchGen.generateCodice());
+        assertEquals("VCH-0002", vchGen.generateCodice());
     }
 }
