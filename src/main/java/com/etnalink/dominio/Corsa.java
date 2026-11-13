@@ -3,6 +3,7 @@ package com.etnalink.dominio;
 import com.etnalink.generator.ClockProvider;
 import com.etnalink.observer.ObserverCorsa;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,8 @@ public class Corsa {
     private String cadenza; // GIORNALIERA, SETTIMANALE, MENSILE, UNICA
     private LocalDateTime dataOraPartenza;
     private LocalDateTime dataOraArrivoPrevisto;
+    private LocalDateTime dataOraArrivoEffettivo;
+    private int minutiRitardo;
     private LocalDateTime terminePrenotazione;
     private String stato; // PROGRAMMATA, MODIFICATA, ANNULLATA, COMPLETATA
     private Linea linea;
@@ -70,10 +73,44 @@ public class Corsa {
         }
 
         boolean giaPrenotato = prenotazioni.stream()
-                .anyMatch(pr -> "VALIDA".equalsIgnoreCase(pr.getStato()) &&
+                .anyMatch(pr -> !"ANNULLATA".equalsIgnoreCase(pr.getStato()) &&
                                 pr.getPosto() != null &&
                                 pr.getPosto().getNumero() == numeroPosto);
         return !giaPrenotato;
+    }
+
+    /**
+     * Registra l'orario di arrivo effettivo a fine corsa, commuta lo stato in COMPLETATA
+     * e restituisce i minuti di ritardo rispetto all'orario di arrivo previsto (UC5, RD5).
+     */
+    public int registraArrivoEffettivo(LocalDateTime orarioArrivoEffettivo) {
+        if (orarioArrivoEffettivo == null || (dataOraPartenza != null && !orarioArrivoEffettivo.isAfter(dataOraPartenza))) {
+            throw new IllegalArgumentException("Orario di arrivo effettivo non valido: deve essere successivo alla partenza.");
+        }
+        this.dataOraArrivoEffettivo = orarioArrivoEffettivo;
+        if (dataOraArrivoPrevisto != null && orarioArrivoEffettivo.isAfter(dataOraArrivoPrevisto)) {
+            this.minutiRitardo = (int) Duration.between(dataOraArrivoPrevisto, orarioArrivoEffettivo).toMinutes();
+        } else {
+            this.minutiRitardo = 0;
+        }
+        this.stato = "COMPLETATA";
+        return this.minutiRitardo;
+    }
+
+    public LocalDateTime getDataOraArrivoEffettivo() {
+        return dataOraArrivoEffettivo;
+    }
+
+    public void setDataOraArrivoEffettivo(LocalDateTime dataOraArrivoEffettivo) {
+        this.dataOraArrivoEffettivo = dataOraArrivoEffettivo;
+    }
+
+    public int getMinutiRitardo() {
+        return minutiRitardo;
+    }
+
+    public void setMinutiRitardo(int minutiRitardo) {
+        this.minutiRitardo = minutiRitardo;
     }
 
     /**
@@ -235,6 +272,18 @@ public class Corsa {
         if (prenotazione != null && !prenotazioni.contains(prenotazione)) {
             prenotazioni.add(prenotazione);
         }
+    }
+
+    public Prenotazione getPrenotazioneByCodice(String codicePrenotazione) {
+        if (codicePrenotazione == null) return null;
+        return prenotazioni.stream()
+                .filter(p -> p.getCodice().equalsIgnoreCase(codicePrenotazione.trim()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Prenotazione trovaPrenotazione(String codicePrenotazione) {
+        return getPrenotazioneByCodice(codicePrenotazione);
     }
 
     public List<ObserverCorsa> getObservers() {

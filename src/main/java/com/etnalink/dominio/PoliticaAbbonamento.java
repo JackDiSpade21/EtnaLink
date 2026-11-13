@@ -9,6 +9,7 @@ import java.util.Objects;
 public class PoliticaAbbonamento {
 
     private String codice;
+    private String codiceLinea;
     private String durata; // GIORNALIERO, SETTIMANALE, MENSILE
     private double prezzoListino;
     private boolean includePostiPremium;
@@ -17,12 +18,26 @@ public class PoliticaAbbonamento {
 
     public PoliticaAbbonamento(String codice, String durata, double prezzoListino,
                                boolean includePostiPremium, int maxCorseGiornaliere, int minutiAttesa) {
+        this(codice, null, durata, prezzoListino, includePostiPremium, maxCorseGiornaliere, minutiAttesa);
+    }
+
+    public PoliticaAbbonamento(String codice, String codiceLinea, String durata, double prezzoListino,
+                               boolean includePostiPremium, int maxCorseGiornaliere, int minutiAttesa) {
         this.codice = codice;
+        this.codiceLinea = codiceLinea;
         this.durata = durata;
         this.prezzoListino = prezzoListino;
         this.includePostiPremium = includePostiPremium;
         this.maxCorseGiornaliere = maxCorseGiornaliere;
         this.minutiAttesa = minutiAttesa;
+    }
+
+    public String getCodiceLinea() {
+        return codiceLinea;
+    }
+
+    public void setCodiceLinea(String codiceLinea) {
+        this.codiceLinea = codiceLinea;
     }
 
     /**
