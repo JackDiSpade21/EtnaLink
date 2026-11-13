@@ -3,7 +3,7 @@ package com.etnalink.state;
 import com.etnalink.dominio.Prenotazione;
 
 /**
- * Stato terminale di una prenotazione su cui è già stato erogato il voucher di indennizzo ("INDENNIZZATA").
+ * Stato finale di una prenotazione su cui è già stato erogato il voucher di indennizzo ("INDENNIZZATA").
  * Previene doppi rimborsi, ulteriori convalide o annullamenti.
  */
 public class PrenotazioneIndennizzataState implements IStatoPrenotazione {

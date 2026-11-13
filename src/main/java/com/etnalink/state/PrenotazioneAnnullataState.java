@@ -3,7 +3,7 @@ package com.etnalink.state;
 import com.etnalink.dominio.Prenotazione;
 
 /**
- * Stato terminale di una prenotazione annullata ("ANNULLATA").
+ * Stato finale di una prenotazione annullata ("ANNULLATA").
  * Inibisce qualsiasi operazione di convalida, indennizzo o nuovo annullamento.
  */
 public class PrenotazioneAnnullataState implements IStatoPrenotazione {
