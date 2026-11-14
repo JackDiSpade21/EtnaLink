@@ -16,7 +16,7 @@ public class CalcoloIndennizzoProporzionaleStrategy implements ICalcoloIndennizz
 
     @Override
     public double calcolaIndennizzo(Prenotazione prenotazione, int minutiRitardo) {
-        if (prenotazione == null || minutiRitardo < SOGLIA_MINUTI_TOLLERANZA) {
+        if (prenotazione == null || minutiRitardo <= SOGLIA_MINUTI_TOLLERANZA) {
             return 0.0;
         }
 
