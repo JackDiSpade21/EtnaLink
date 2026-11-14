@@ -4,7 +4,10 @@ import com.etnalink.dominio.*;
 import com.etnalink.generator.ClockProvider;
 import com.etnalink.generator.CodiceAbbonamentoGenerator;
 import com.etnalink.generator.CodiceCorsaGenerator;
+import com.etnalink.generator.CodiceLineaGenerator;
+import com.etnalink.generator.CodicePoliticaGenerator;
 import com.etnalink.generator.CodicePrenotazioneGenerator;
+import com.etnalink.generator.CodiceVoucherGenerator;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -14,7 +17,7 @@ import java.util.List;
 /**
  * Questo è il controller principale del sistema (Pattern utilizzati: Facade e Singleton).
  * Offre un punto unico di accesso alla logica di business, coordina i controller
- * di caso d'uso dedicati e mantiene il catalogo dei dati in memoria (per questa iterazione).
+ * di caso d'uso dedicati e mantiene il catalogo dei dati in memoria.
  */
 public class EtnaLink {
 
@@ -55,6 +58,9 @@ public class EtnaLink {
         CodiceAbbonamentoGenerator.getInstance().reset();
         CodiceCorsaGenerator.getInstance().reset();
         CodicePrenotazioneGenerator.getInstance().reset();
+        CodiceLineaGenerator.getInstance().reset();
+        CodicePoliticaGenerator.getInstance().reset();
+        CodiceVoucherGenerator.getInstance().reset();
         ClockProvider.getInstance().reset();
     }
 
@@ -72,9 +78,11 @@ public class EtnaLink {
         abbonamenti.clear();
         prenotazioni.clear();
 
-        // Amministratore di sistema predefinito
+        // Amministratore e Ispettore di sistema predefiniti
         Amministratore admin = new Amministratore("Mario", "Rossi", "admin@etnalink.it", "Admin2026!", "RSSMRA80A01C351X");
+        Ispettore ispettore = new Ispettore("Luigi", "Neri", "ispettore@etnalink.it", "Isp2026!", "NRELGU78B10C351W", "ISP-01");
         utenti.add(admin);
+        utenti.add(ispettore);
 
         // Linea Extraurbana L1 (Catania - Nicolosi - Rifugio Sapienza)
         Linea l1 = new Linea("LIN-01", "Catania - Etna Sud", "EXTRAURBANA", "ATTIVA");
@@ -128,9 +136,9 @@ public class EtnaLink {
         autisti.add(aut2);
 
         // Politiche Abbonamento
-        PoliticaAbbonamento polMese = new PoliticaAbbonamento("POL-MENS-L1", "MENSILE", 65.0, true, 4, 0);
-        PoliticaAbbonamento polSett = new PoliticaAbbonamento("POL-SETT-L1", "SETTIMANALE", 22.0, false, 2, 0);
-        PoliticaAbbonamento polUrbana = new PoliticaAbbonamento("POL-MENS-URB", "MENSILE", 35.0, false, 0, 60);
+        PoliticaAbbonamento polMese = new PoliticaAbbonamento("POL-MENS-L1", "LIN-01", "MENSILE", 65.0, true, 4, 0);
+        PoliticaAbbonamento polSett = new PoliticaAbbonamento("POL-SETT-L1", "LIN-01", "SETTIMANALE", 22.0, false, 2, 0);
+        PoliticaAbbonamento polUrbana = new PoliticaAbbonamento("POL-MENS-URB", "LIN-02", "MENSILE", 35.0, false, 0, 60);
         politicheAbbonamento.add(polMese);
         politicheAbbonamento.add(polSett);
         politicheAbbonamento.add(polUrbana);
@@ -298,5 +306,31 @@ public class EtnaLink {
 
     public PrenotazioneController getPrenotazioneController() {
         return prenotazioneController;
+    }
+
+    public void addAutobus(Autobus a) {
+        if (a != null && !flottaAutobus.contains(a)) {
+            flottaAutobus.add(a);
+        }
+    }
+
+    public boolean rimuoviAutobus(Autobus a) {
+        return flottaAutobus.remove(a);
+    }
+
+    public void addLinea(Linea l) {
+        if (l != null && !linee.contains(l)) {
+            linee.add(l);
+        }
+    }
+
+    public void addPoliticaAbbonamento(PoliticaAbbonamento p) {
+        if (p != null && !politicheAbbonamento.contains(p)) {
+            politicheAbbonamento.add(p);
+        }
+    }
+
+    public boolean rimuoviPoliticaAbbonamento(PoliticaAbbonamento p) {
+        return politicheAbbonamento.remove(p);
     }
 }

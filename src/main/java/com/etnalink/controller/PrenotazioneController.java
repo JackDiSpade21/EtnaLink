@@ -108,7 +108,7 @@ public class PrenotazioneController {
             throw new IllegalStateException("Impossibile annullare la prenotazione: termine di cancellazione scaduto.");
         }
 
-        prenotazione.setStato("ANNULLATA");
+        prenotazione.annulla();
         if (corsa != null && prenotazione.getPosto() != null) {
             corsa.liberaPosto(prenotazione.getPosto().getNumero());
         }
