@@ -27,6 +27,7 @@ public class EtnaLink {
     private final AbbonamentoController abbonamentoController;
     private final GestioneCorseController gestioneCorseController;
     private final PrenotazioneController prenotazioneController;
+    private final ControlloBordoController controlloBordoController;
 
     private final List<Utente> utenti = new ArrayList<>();
     private final List<Linea> linee = new ArrayList<>();
@@ -44,6 +45,7 @@ public class EtnaLink {
         this.abbonamentoController = new AbbonamentoController(this);
         this.gestioneCorseController = new GestioneCorseController(this);
         this.prenotazioneController = new PrenotazioneController(this);
+        this.controlloBordoController = new ControlloBordoController(this);
     }
 
     public static synchronized EtnaLink getInstance() {
@@ -306,6 +308,10 @@ public class EtnaLink {
 
     public PrenotazioneController getPrenotazioneController() {
         return prenotazioneController;
+    }
+
+    public ControlloBordoController getControlloBordoController() {
+        return controlloBordoController;
     }
 
     public void addAutobus(Autobus a) {
