@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class AbbonamentoController {
 
-    private static final List<String> DURATE_AMMESSE = Arrays.asList("GIORNALIERO", "SETTIMANALE", "MENSILE", "ANNUALE");
+    private static final List<String> DURATE_AMMESSE = Arrays.asList("GIORNALIERO", "SETTIMANALE", "MENSILE");
 
     private final EtnaLink etnaLink;
     private ICalcoloCostoAbbonamentoStrategy calcoloCostoStrategy;
