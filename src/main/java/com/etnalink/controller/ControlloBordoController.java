@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Controller applicativo dedicato alla gestione dei casi d'uso operativi di corsa:
+ * Controller dedicato alla gestione dei casi d'uso operativi di corsa:
  * - UC4: Convalida titolo a bordo (Ispettore)
  * - UC5: Gestione fine corsa ed erogazione voucher di indennizzo (Autista)
  * - UC12: Comunicazione variazioni operative di corsa (Autista)
@@ -113,7 +113,7 @@ public class ControlloBordoController {
         Corsa corsa = etnaLink.trovaCorsa(codiceCorsa);
         if (corsa == null || (!"PROGRAMMATA".equalsIgnoreCase(corsa.getStato()) &&
                               !"MODIFICATA".equalsIgnoreCase(corsa.getStato()))) {
-            throw new IllegalStateException("Impossibile inviare variazioni: la corsa non è in esercizio.");
+            throw new IllegalStateException("Impossibile inviare variazioni: la corsa non è in attività.");
         }
 
         if (cfAutista == null || corsa.getAutista() == null ||

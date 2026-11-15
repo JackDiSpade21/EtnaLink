@@ -8,7 +8,7 @@ import com.etnalink.factory.LineaFactory;
 import java.util.List;
 
 /**
- * Controller applicativo dedicato alla gestione del caso d'uso UC9
+ * Controller dedicato alla gestione del caso d'uso UC9
  * (Gestione Tratte, Linee in Bozza e Parametri Tariffari Territoriali).
  */
 public class GestioneReteController {

@@ -8,7 +8,7 @@ import com.etnalink.factory.AutobusFactory;
 import java.util.List;
 
 /**
- * Controller applicativo dedicato alla gestione del caso d'uso UC7 (Gestione della Flotta).
+ * Controller dedicato alla gestione del caso d'uso UC7 (Gestione della Flotta).
  */
 public class GestioneFlottaController {
 
