@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Specializzazione di Utente che modella il cliente del servizio di trasporto,
- * destinatario di riduzioni tariffarie, titoli di abbonamento e notifiche di corsa.
+ * destinatario di riduzioni tariffarie, titoli di abbonamento e notifiche di corsa/linea.
  */
 public class Viaggiatore extends Utente implements ObserverCorsa {
 

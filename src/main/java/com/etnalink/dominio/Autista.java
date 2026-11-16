@@ -1,6 +1,8 @@
 package com.etnalink.dominio;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -27,6 +29,29 @@ public class Autista {
         if (f != null && !fasceDisponibilita.contains(f)) {
             fasceDisponibilita.add(f);
         }
+    }
+
+    public boolean rimuoviFasciaDisponibilita(FasciaDisponibilita f) {
+        return fasceDisponibilita.remove(f);
+    }
+
+    /**
+     * Verifica se nella data indicata esiste già una fascia di disponibilità che si sovrappone
+     * all'intervallo orario [oraInizio, oraFine].
+     */
+    public boolean haFasciaSovrapposta(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        if (data == null || oraInizio == null || oraFine == null) {
+            return false;
+        }
+        for (FasciaDisponibilita f : fasceDisponibilita) {
+            if (data.equals(f.getData())) {
+                boolean nonSovrapposta = !oraFine.isAfter(f.getOraInizio()) || !oraInizio.isBefore(f.getOraFine());
+                if (!nonSovrapposta) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

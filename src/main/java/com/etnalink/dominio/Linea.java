@@ -1,11 +1,18 @@
 package com.etnalink.dominio;
 
+import com.etnalink.documentazione.CartellaDocumentazione;
+import com.etnalink.generator.ClockProvider;
+import com.etnalink.observer.ObserverCorsa;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Rappresenta un itinerario di trasporto aziendale composto da una sequenza di tratte.
+ * Nella terza iterazione agisce anche da Subject per la pubblicazione di avvisi amministrativi (UC10),
+ * verifica la copertura delle tratte per le richieste on-demand (UC13, RD7) e mantiene
+ * la radice dell'albero Composite della documentazione di linea (UC14, UC15).
  */
 public class Linea {
 
@@ -15,6 +22,9 @@ public class Linea {
     private String stato; // ATTIVA, BOZZA
     private List<Tratta> tratte = new ArrayList<>();
     private List<Corsa> corse = new ArrayList<>();
+    private List<ObserverCorsa> osservatori = new ArrayList<>();
+    private List<Notifica> avvisiAmministrativi = new ArrayList<>();
+    private CartellaDocumentazione cartellaRadice;
 
     public Linea(String codice, String nome, String tipologia, String stato) {
         this.codice = codice;
@@ -44,6 +54,64 @@ public class Linea {
             }
         }
         return null;
+    }
+
+    /**
+     * Verifica se tutte le tratte richieste appartengono al tracciato ordinario della linea (RD7).
+     */
+    public boolean comprendeTutteLeTratte(List<Tratta> tratteRichieste) {
+        if (tratteRichieste == null || tratteRichieste.isEmpty()) {
+            return false;
+        }
+        for (Tratta tr : tratteRichieste) {
+            if (tr == null || trovaTratta(tr.getPartenza(), tr.getDestinazione()) == null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void iscriviOsservatore(ObserverCorsa observer) {
+        if (observer != null && !osservatori.contains(observer)) {
+            osservatori.add(observer);
+        }
+    }
+
+    public void disiscriviOsservatore(ObserverCorsa observer) {
+        osservatori.remove(observer);
+    }
+
+    public List<ObserverCorsa> getOsservatori() {
+        return osservatori;
+    }
+
+    /**
+     * Crea un avviso amministrativo di linea, lo memorizza nella bacheca della linea
+     * e lo recapita a tutti i viaggiatori iscritti come osservatori (UC10).
+     */
+    public Notifica pubblicaAvviso(String oggetto, String messaggio) {
+        Notifica notifica = new Notifica(oggetto, messaggio, ClockProvider.getInstance().now());
+        avvisiAmministrativi.add(notifica);
+        for (ObserverCorsa obs : osservatori) {
+            obs.riceviNotifica(notifica);
+        }
+        return notifica;
+    }
+
+    public List<Notifica> getAvvisiAmministrativi() {
+        return avvisiAmministrativi;
+    }
+
+    public CartellaDocumentazione getCartellaRadice() {
+        if (cartellaRadice == null) {
+            cartellaRadice = new CartellaDocumentazione("ROOT_" + codice, codice,
+                    "Documentazione ufficiale della linea " + nome, codice, codice);
+        }
+        return cartellaRadice;
+    }
+
+    public void setCartellaRadice(CartellaDocumentazione cartellaRadice) {
+        this.cartellaRadice = cartellaRadice;
     }
 
     public String getCodice() {
