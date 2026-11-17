@@ -46,7 +46,7 @@ public class RichiestaOnDemandController {
         if (tipologiaMezzo == null || (!"STANDARD".equalsIgnoreCase(tipologiaMezzo.trim()) && !"VIP".equalsIgnoreCase(tipologiaMezzo.trim()))) {
             throw new IllegalArgumentException("Tipologia mezzo non valida: specificare STANDARD oppure VIP.");
         }
-        if (numeroPartecipanti <= SOGLIA_MINIMA_PARTECIPANTI) {
+        if (numeroPartecipanti < SOGLIA_MINIMA_PARTECIPANTI) {
             throw new IllegalArgumentException("Numero di partecipanti (" + numeroPartecipanti
                     + ") inferiore alla soglia minima fissata (" + SOGLIA_MINIMA_PARTECIPANTI + ") (RD7).");
         }
