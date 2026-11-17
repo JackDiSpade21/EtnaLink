@@ -31,7 +31,9 @@ public class FileSystemDocumentazioneLineaRepository implements IDocumentazioneL
             sanitized = sanitized.substring(1);
         }
         Path target = rootPath.resolve(sanitized).normalize();
-        // TODO: validazione path traversal
+        if (!target.startsWith(rootPath)) {
+            throw new SecurityException("Tentativo di Path Traversal rilevato fuori dalla directory documentazione: " + pathRelativo);
+        }
         return target;
     }
 
