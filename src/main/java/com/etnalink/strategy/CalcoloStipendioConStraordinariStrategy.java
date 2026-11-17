@@ -39,7 +39,9 @@ public class CalcoloStipendioConStraordinariStrategy implements ICalcoloStipendi
             if (c.getAutista() == null || !c.getAutista().equals(autista)) {
                 continue;
             }
-            
+            if ("ANNULLATA".equalsIgnoreCase(c.getStato())) {
+                continue;
+            }
             if (!"ON_DEMAND".equalsIgnoreCase(c.getTipologia())) {
                 continue;
             }
