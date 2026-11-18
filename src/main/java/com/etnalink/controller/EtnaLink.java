@@ -1,13 +1,7 @@
 package com.etnalink.controller;
 
 import com.etnalink.dominio.*;
-import com.etnalink.generator.ClockProvider;
-import com.etnalink.generator.CodiceAbbonamentoGenerator;
-import com.etnalink.generator.CodiceCorsaGenerator;
-import com.etnalink.generator.CodiceLineaGenerator;
-import com.etnalink.generator.CodicePoliticaGenerator;
-import com.etnalink.generator.CodicePrenotazioneGenerator;
-import com.etnalink.generator.CodiceVoucherGenerator;
+import com.etnalink.generator.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -30,6 +24,10 @@ public class EtnaLink {
     private final ControlloBordoController controlloBordoController;
     private final GestioneFlottaController gestioneFlottaController;
     private final GestioneReteController gestioneReteController;
+    private final ComunicazioniController comunicazioniController;
+    private final GestioneAutistiController gestioneAutistiController;
+    private final RichiestaOnDemandController richiestaOnDemandController;
+    private final DocumentazioneLineaController documentazioneLineaController;
 
     private final List<Utente> utenti = new ArrayList<>();
     private final List<Linea> linee = new ArrayList<>();
@@ -39,6 +37,7 @@ public class EtnaLink {
     private final List<Corsa> corse = new ArrayList<>();
     private final List<Abbonamento> abbonamenti = new ArrayList<>();
     private final List<Prenotazione> prenotazioni = new ArrayList<>();
+    private final List<RichiestaOnDemand> richiesteOnDemand = new ArrayList<>();
 
     private Utente currentUser;
 
@@ -50,6 +49,10 @@ public class EtnaLink {
         this.controlloBordoController = new ControlloBordoController(this);
         this.gestioneFlottaController = new GestioneFlottaController(this);
         this.gestioneReteController = new GestioneReteController(this);
+        this.comunicazioniController = new ComunicazioniController(this);
+        this.gestioneAutistiController = new GestioneAutistiController(this);
+        this.richiestaOnDemandController = new RichiestaOnDemandController(this);
+        this.documentazioneLineaController = new DocumentazioneLineaController(this);
     }
 
     public static synchronized EtnaLink getInstance() {
@@ -67,6 +70,7 @@ public class EtnaLink {
         CodiceLineaGenerator.getInstance().reset();
         CodicePoliticaGenerator.getInstance().reset();
         CodiceVoucherGenerator.getInstance().reset();
+        CodiceRichiestaOnDemandGenerator.getInstance().reset();
         ClockProvider.getInstance().reset();
     }
 
@@ -83,6 +87,7 @@ public class EtnaLink {
         corse.clear();
         abbonamenti.clear();
         prenotazioni.clear();
+        richiesteOnDemand.clear();
 
         // Amministratore e Ispettore di sistema predefiniti
         Amministratore admin = new Amministratore("Mario", "Rossi", "admin@etnalink.it", "Admin2026!", "RSSMRA80A01C351X");
@@ -252,6 +257,16 @@ public class EtnaLink {
                 .orElse(null);
     }
 
+    public void addAutista(Autista a) {
+        if (a != null && !autisti.contains(a)) {
+            autisti.add(a);
+        }
+    }
+
+    public boolean rimuoviAutista(Autista a) {
+        return autisti.remove(a);
+    }
+
     public List<Corsa> getCorse() {
         return corse;
     }
@@ -298,6 +313,24 @@ public class EtnaLink {
         }
     }
 
+    public List<RichiestaOnDemand> getRichiesteOnDemand() {
+        return richiesteOnDemand;
+    }
+
+    public void addRichiestaOnDemand(RichiestaOnDemand r) {
+        if (r != null && !richiesteOnDemand.contains(r)) {
+            richiesteOnDemand.add(r);
+        }
+    }
+
+    public RichiestaOnDemand trovaRichiestaOnDemand(String codice) {
+        if (codice == null) return null;
+        return richiesteOnDemand.stream()
+                .filter(r -> r.getCodice().equalsIgnoreCase(codice.trim()))
+                .findFirst()
+                .orElse(null);
+    }
+
     public RegistrazioneController getRegistrazioneController() {
         return registrazioneController;
     }
@@ -324,6 +357,22 @@ public class EtnaLink {
 
     public GestioneReteController getGestioneReteController() {
         return gestioneReteController;
+    }
+
+    public ComunicazioniController getComunicazioniController() {
+        return comunicazioniController;
+    }
+
+    public GestioneAutistiController getGestioneAutistiController() {
+        return gestioneAutistiController;
+    }
+
+    public RichiestaOnDemandController getRichiestaOnDemandController() {
+        return richiestaOnDemandController;
+    }
+
+    public DocumentazioneLineaController getDocumentazioneLineaController() {
+        return documentazioneLineaController;
     }
 
     public void addAutobus(Autobus a) {
