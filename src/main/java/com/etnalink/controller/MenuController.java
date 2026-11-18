@@ -876,7 +876,7 @@ public class MenuController {
     private double leggiDouble(String prompt) {
         String s = leggiStringa(prompt);
         try {
-            return Double.parseDouble(s);
+            return Double.parseDouble(s.replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Valore numerico non valido: " + s);
         }
