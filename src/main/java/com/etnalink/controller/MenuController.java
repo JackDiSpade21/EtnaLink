@@ -20,7 +20,7 @@ import java.util.Scanner;
 
 /**
  * Controller di presentazione per l'interfaccia testuale (CLI) di EtnaLink.
- * Espone tutti i casi d'uso (UC1-UC17) per la dimostrazione interattiva da terminale.
+ * Espone tutti i casi d'uso (UC1-UC17)
  */
 public class MenuController {
 
@@ -41,7 +41,7 @@ public class MenuController {
     public void avvia() {
         boolean esci = false;
         while (!esci) {
-            view.mostraMessaggio("\n=== ETNALINK - MENU PRINCIPALE ===");
+            view.mostraMessaggio("\n--- ETNALINK - MENU PRINCIPALE ---");
             view.mostraMessaggio("1. Login Utente (Amministratore / Viaggiatore / Ispettore)");
             view.mostraMessaggio("2. Registrazione Nuovo Viaggiatore (UC1)");
             view.mostraMessaggio("3. Area Operativa Autista (UC5, UC12, UC17)");
@@ -121,7 +121,7 @@ public class MenuController {
         LocalDate dataNascita = leggiData("Data di nascita (YYYY-MM-DD): ");
         List<String> agevolazioni = List.of();
         if (chiediAgevolazioni) {
-            String raw = leggiStringa("Agevolazioni separate da virgola (es. UNDER_12, OVER_65, DISABILITA oppure INVIO): ");
+            String raw = leggiStringa("Agevolazioni separate da virgola (UNDER_12, OVER_65, DISABILITA oppure INVIO): ");
             if (!raw.isEmpty()) {
                 List<String> parsed = new ArrayList<>();
                 for (String token : raw.split(",")) {
@@ -139,9 +139,7 @@ public class MenuController {
                 + " (Agevolazioni attive: " + v.getAgevolazioni().size() + ")");
     }
 
-    // =========================================================================
     // AREA AMMINISTRATORE (UC6, UC7, UC8, UC9, UC10, UC11, UC13, UC14, UC16)
-    // =========================================================================
 
     private void menuAmministratore() {
         boolean indietro = false;
@@ -283,7 +281,7 @@ public class MenuController {
                 String descr = leggiStringa("Descrizione: ");
                 TipoDocumentoLinea tipo = selezionaTipoDocumento();
                 String contenuto = leggiStringa(tipo == TipoDocumentoLinea.LINK_INFORMATIVO
-                        ? "URL destinazione (es. https://...): " : "Contenuto testuale / simulato: ");
+                        ? "URL destinazione: " : "Contenuto testuale: ");
                 DocumentoLinea doc = etnaLink.getDocumentazioneLineaController().caricaDocumento(
                         linDoc, idDest.isEmpty() ? null : idDest, nomeFile, descr, tipo,
                         contenuto.getBytes(StandardCharsets.UTF_8)
@@ -486,9 +484,7 @@ public class MenuController {
         }
     }
 
-    // =========================================================================
     // AREA VIAGGIATORE (UC2, UC3, UC10 notifiche, UC13, UC15)
-    // =========================================================================
 
     private void menuViaggiatore(Viaggiatore v) {
         boolean indietro = false;
@@ -676,9 +672,7 @@ public class MenuController {
         }
     }
 
-    // =========================================================================
     // AREA AUTISTA (UC5, UC12, UC17) & ISPETTORE (UC4)
-    // =========================================================================
 
     private void menuAutista() {
         boolean indietro = false;
@@ -782,9 +776,7 @@ public class MenuController {
         etnaLink.setCurrentUser(null);
     }
 
-    // =========================================================================
-    // HELPER DI STAMPA E PARSING SICURO INPUT
-    // =========================================================================
+    // Funzioni Helper comuni a più menu
 
     private void stampaFlotta() {
         List<Autobus> bus = etnaLink.getAutobus();
