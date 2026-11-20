@@ -1,0 +1,451 @@
+:root {
+    --blu: #00529f;
+    --blu-scuro: #003c75;
+    --blu-chiaro: #eaf2fb;
+    --sfondo: #f5f7fa;
+    --bianco: #ffffff;
+    --grigio-riga: #eef1f5;
+    --bordo: #d4dce6;
+    --testo: #1f2933;
+    --testo-grigio: #616e7c;
+
+    --verde: #1b7a37;
+    --verde-chiaro: #e7f6ec;
+    --giallo: #9a5700;
+    --giallo-chiaro: #fef5df;
+    --rosso: #cf2920;
+    --rosso-chiaro: #fdeceb;
+    --azzurro: #1558b0;
+    --azzurro-chiaro: #e8f1fd;
+
+    /* Colori mappa posti */
+    --posto-libero-bg: #f1faf3;
+    --posto-libero-bordo: #7ec792;
+    --posto-selezionato-bg: #00529f;
+    --posto-selezionato-testo: #ffffff;
+    --posto-occupato-bg: #e9edf2;
+    --posto-occupato-bordo: #bac4d0;
+
+    --posto-valido-bg: #fef5df;
+    --posto-valido-bordo: #e59819;
+    --posto-convalidato-bg: #e7f6ec;
+    --posto-convalidato-bordo: #1b7a37;
+    --posto-indennizzato-bg: #e8f1fd;
+    --posto-indennizzato-bordo: #1558b0;
+    --posto-annullato-bg: #fdeceb;
+    --posto-annullato-bordo: #cf2920;
+
+    --posto-semplice-bg: #f8fafc;
+    --posto-semplice-bordo: #cbd5e1;
+    --posto-premium-bg: #fff7dc;
+    --posto-premium-bordo: #e5a51a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--sfondo);
+    color: var(--testo);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+a {
+    color: var(--blu);
+}
+
+h1, h2, h3 {
+    margin-top: 0;
+    color: var(--testo);
+}
+
+/* Barra blu superiore e menu */
+.topbar {
+    background: var(--blu);
+    color: var(--bianco);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.topbar-brand img {
+    height: 30px;
+    width: auto;
+    filter: brightness(0) invert(1);
+}
+
+.topbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.topbar nav a {
+    color: var(--bianco);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 4px 2px;
+    border-bottom: 2px solid transparent;
+}
+
+.topbar nav a.attivo,
+.topbar nav a:hover {
+    border-bottom-color: var(--bianco);
+}
+
+.topbar-utente {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.contenitore {
+    max-width: 980px;
+    margin: 22px auto;
+    padding: 0 16px 40px;
+}
+
+.box {
+    background: var(--bianco);
+    border: 1px solid var(--bordo);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+/* Schermata accesso stile AST */
+.login-box {
+    max-width: 420px;
+    margin: 34px auto;
+    background: var(--bianco);
+    border: 1px solid var(--bordo);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.login-top {
+    background: var(--blu);
+    color: var(--bianco);
+    padding: 20px 22px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-top img {
+    height: 44px;
+    width: auto;
+    filter: brightness(0) invert(1);
+}
+
+.login-body {
+    background: var(--bianco);
+    margin-top: -16px;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 22px;
+}
+
+/* Form semplici con campi a linea inferiore */
+label {
+    display: block;
+    font-size: 13px;
+    color: var(--testo-grigio);
+    margin-bottom: 4px;
+    margin-top: 12px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    padding: 8px 4px;
+    border: none;
+    border-bottom: 1.5px solid var(--bordo);
+    background: transparent;
+    color: var(--testo);
+    font-size: 15px;
+    font-family: inherit;
+}
+
+textarea {
+    border: 1.5px solid var(--bordo);
+    border-radius: 6px;
+    padding: 8px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--blu);
+}
+
+.riga-campi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+
+.opzioni-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 14px 0;
+}
+
+.opzioni-inline label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--testo);
+    cursor: pointer;
+}
+
+/* Bottoni */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1.5px solid var(--blu);
+    background: var(--blu);
+    color: var(--bianco);
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn:hover {
+    background: var(--blu-scuro);
+}
+
+.btn-chiaro {
+    background: var(--bianco);
+    color: var(--blu);
+}
+
+.btn-chiaro:hover {
+    background: var(--blu-chiaro);
+}
+
+.btn-rosso {
+    background: var(--bianco);
+    color: var(--rosso);
+    border-color: var(--rosso);
+}
+
+.btn-rosso:hover {
+    background: var(--rosso-chiaro);
+}
+
+.btn-piccolo {
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+.btn-largo {
+    width: 100%;
+    margin-top: 14px;
+}
+
+.azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* Home viaggiatore e importo */
+.centro {
+    text-align: center;
+}
+
+.azioni-rapide {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 22px 0;
+}
+
+.azione-cerchio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--testo-grigio);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.cerchio {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--blu);
+    color: var(--bianco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.importo-box {
+    text-align: center;
+    margin: 16px 0 8px;
+    font-size: 26px;
+    color: var(--testo-grigio);
+}
+
+/* Messaggi feedback */
+.msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.msg:empty {
+    display: none;
+}
+
+.msg-ok {
+    background: var(--verde-chiaro);
+    color: var(--verde);
+    border: 1px solid var(--verde);
+}
+
+.msg-err {
+    background: var(--rosso-chiaro);
+    color: var(--rosso);
+    border: 1px solid var(--rosso);
+}
+
+.msg-info {
+    background: var(--blu-chiaro);
+    color: var(--blu);
+    border: 1px solid var(--blu);
+}
+
+/* Tabelle semplici */
+.tabella-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--bordo);
+}
+
+th {
+    color: var(--testo-grigio);
+    font-size: 13px;
+}
+
+tbody tr:nth-child(even) {
+    background: var(--grigio-riga);
+}
+
+/* Mappa posti CSS Grid */
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0;
+    font-size: 12px;
+    color: var(--testo-grigio);
+}
+
+.legenda-voce {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.quadretto {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1.5px solid var(--bordo);
+    display: inline-block;
+}
+
+.griglia-posti {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 480px;
+    margin: 10px 0;
+}
+
+.posto {
+    border: 1.5px solid var(--bordo);
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 12px;
+    text-align: center;
+    background: var(--bianco);
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.posto:disabled {
+    cursor: not-allowed;
+}
+
+.posto-libero       { background: var(--posto-libero-bg); border-color: var(--posto-libero-bordo); color: var(--verde); }
+.posto-selezionato  { background: var(--posto-selezionato-bg); border-color: var(--blu-scuro); color: var(--posto-selezionato-testo); }
+.posto-occupato     { background: var(--posto-occupato-bg); border-color: var(--posto-occupato-bordo); color: var(--testo-grigio); }
+.posto-valido       { background: var(--posto-valido-bg); border-color: var(--posto-valido-bordo); color: var(--giallo); }
+.posto-convalidato  { background: var(--posto-convalidato-bg); border-color: var(--posto-convalidato-bordo); color: var(--verde); }
+.posto-indennizzato { background: var(--posto-indennizzato-bg); border-color: var(--posto-indennizzato-bordo); color: var(--azzurro); }
+.posto-annullato    { background: var(--posto-annullato-bg); border-color: var(--posto-annullato-bordo); color: var(--rosso); border-style: dashed; }
+.posto-semplice     { background: var(--posto-semplice-bg); border-color: var(--posto-semplice-bordo); color: var(--testo); }
+.posto-premium      { background: var(--posto-premium-bg); border-color: var(--posto-premium-bordo); color: var(--giallo); }
+
+.posto-focus {
+    outline: 2.5px solid var(--blu);
+}
+
+.nota {
+    font-size: 13px;
+    color: var(--testo-grigio);
+}
+
+.albero {
+    padding-left: 18px;
+}
+
+.albero li {
+    margin: 6px 0;
+}
