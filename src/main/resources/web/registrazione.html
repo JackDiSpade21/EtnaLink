@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Registrazione</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="login-box">
+        <div class="login-top">
+            <img src="/img/EtnaLink.png" alt="Logo EtnaLink">
+            <div>
+                <div><strong>EtnaLink</strong></div>
+                <div style="font-size: 13px; opacity: 0.9;">Crea un nuovo profilo viaggiatore</div>
+            </div>
+        </div>
+        <div class="login-body">
+            <h2>Registrazione</h2>
+            <p class="nota">Le agevolazioni Under 12 e Over 65 vengono applicate automaticamente in base alla data di nascita.</p>
+            <p id="messaggio" class="msg"></p>
+
+            <form id="form-registrazione">
+                <div class="riga-campi">
+                    <div>
+                        <label for="nome">Nome</label>
+                        <input id="nome" type="text" required>
+                    </div>
+                    <div>
+                        <label for="cognome">Cognome</label>
+                        <input id="cognome" type="text" required>
+                    </div>
+                </div>
+
+                <label for="email">Email</label>
+                <input id="email" type="email" required>
+
+                <label for="password">Password (almeno 4 caratteri)</label>
+                <input id="password" type="password" minlength="4" required>
+
+                <div class="riga-campi">
+                    <div>
+                        <label for="cf">Codice Fiscale (16 caratteri)</label>
+                        <input id="cf" type="text" maxlength="16" required>
+                    </div>
+                    <div>
+                        <label for="nascita">Data di nascita</label>
+                        <input id="nascita" type="date" value="1998-05-15" required>
+                    </div>
+                </div>
+
+                <label>Agevolazioni permanenti</label>
+                <div class="opzioni-inline">
+                    <label><input id="chk-disabilita" type="checkbox"> Disabilità (40%)</label>
+                    <label><input id="chk-studente" type="checkbox"> Studente (25%)</label>
+                </div>
+
+                <button type="submit" class="btn btn-largo">CREA ACCOUNT</button>
+            </form>
+
+            <a href="/index.html" class="btn btn-chiaro btn-largo">Torna all'accesso</a>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/registrazione.js"></script>
+</body>
+</html>

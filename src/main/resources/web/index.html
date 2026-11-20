@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Accesso</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="login-box">
+        <div class="login-top">
+            <img src="/img/EtnaLink.png" alt="Logo EtnaLink">
+            <div>
+                <div><strong>EtnaLink</strong></div>
+                <div style="font-size: 13px; opacity: 0.9;">Servizio Trasporti Etnei</div>
+            </div>
+        </div>
+        <div class="login-body">
+            <h2>Benvenuto</h2>
+            <p id="messaggio" class="msg"></p>
+
+            <form id="form-login">
+                <label for="email">Email</label>
+                <input id="email" type="email" required placeholder="nome@etnalink.it">
+
+                <label for="password">Password</label>
+                <input id="password" type="password" required placeholder="Password">
+
+                <button type="submit" class="btn btn-chiaro btn-largo">ACCEDI</button>
+            </form>
+
+            <a href="/registrazione.html" class="btn btn-largo">CREA UN ACCOUNT</a>
+
+            <div class="azioni" style="justify-content: space-between; margin-top: 18px;">
+                <a href="/ospite.html">Acquista come ospite</a>
+                <a href="/autista.html">Area Autista</a>
+            </div>
+
+            <details style="margin-top: 18px; font-size: 13px;">
+                <summary style="cursor: pointer; color: var(--testo-grigio);">Account dimostrativi</summary>
+                <div class="azioni" id="demo-accounts">
+                    <button type="button" class="btn btn-chiaro btn-piccolo" data-email="viaggiatore@etnalink.it" data-pass="Viag2026!">Viaggiatore Marco</button>
+                    <button type="button" class="btn btn-chiaro btn-piccolo" data-email="anna@etnalink.it" data-pass="Anna2026!">Viaggiatore Anna</button>
+                    <button type="button" class="btn btn-chiaro btn-piccolo" data-email="ispettore@etnalink.it" data-pass="Isp2026!">Ispettore</button>
+                    <button type="button" class="btn btn-chiaro btn-piccolo" data-email="admin@etnalink.it" data-pass="Admin2026!">Amministratore</button>
+                </div>
+            </details>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>
