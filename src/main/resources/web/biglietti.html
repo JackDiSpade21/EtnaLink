@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Biglietti, Notifiche e Voucher</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink</span>
+        </div>
+        <nav>
+            <a href="/home.html">Home</a>
+            <a href="/prenota.html">Acquista</a>
+            <a href="/biglietti.html" class="attivo">Biglietti</a>
+            <a href="/abbonamento.html">Abbonamento</a>
+            <a href="/ondemand.html">On-Demand</a>
+            <a href="/documenti.html">Documenti</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>I Miei Biglietti</h2>
+            <div class="azioni" id="filtri-biglietti" style="margin-bottom: 12px;">
+                <button type="button" class="btn btn-piccolo" data-filtro="ATTIVI">Attivi</button>
+                <button type="button" class="btn btn-chiaro btn-piccolo" data-filtro="ANNULLATI">Annullati</button>
+                <button type="button" class="btn btn-chiaro btn-piccolo" data-filtro="INDENNIZZATI">Indennizzati</button>
+                <button type="button" class="btn btn-chiaro btn-piccolo" data-filtro="TUTTI">Tutti</button>
+            </div>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Codice</th>
+                            <th>Partenza</th>
+                            <th>Tratta</th>
+                            <th>Posto</th>
+                            <th>Modalità</th>
+                            <th>Importo</th>
+                            <th>Stato</th>
+                            <th>Azione</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-biglietti"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3>Notifiche Ricevute</h3>
+                <div class="tabella-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Data/Ora</th><th>Oggetto</th><th>Messaggio</th></tr>
+                        </thead>
+                        <tbody id="tbody-notifiche"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="box">
+                <h3>Voucher di Indennizzo (<span id="credito-voucher">-</span>)</h3>
+                <div class="tabella-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Codice</th><th>Importo</th><th>Ritardo</th><th>Titolo</th></tr>
+                        </thead>
+                        <tbody id="tbody-voucher"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/biglietti.js"></script>
+</body>
+</html>

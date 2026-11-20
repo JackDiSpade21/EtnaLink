@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Home Viaggiatore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink</span>
+        </div>
+        <nav>
+            <a href="/home.html" class="attivo">Home</a>
+            <a href="/prenota.html">Acquista</a>
+            <a href="/biglietti.html">Biglietti</a>
+            <a href="/abbonamento.html">Abbonamento</a>
+            <a href="/ondemand.html">On-Demand</a>
+            <a href="/documenti.html">Documenti</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box centro">
+            <p class="nota">Controlla gli orari delle corse <strong>EXTRAURBANE</strong>: <a href="/documenti.html?linea=LIN-01">Percorsi e Orari</a></p>
+            <p class="nota">Controlla gli orari delle corse <strong>URBANE</strong>: <a href="/documenti.html?linea=LIN-02">Percorsi e Orari</a></p>
+
+            <h2 id="saluto" style="margin-top: 20px;">Ciao!</h2>
+
+            <div class="azioni-rapide">
+                <a href="/prenota.html?tipo=URBANA" class="azione-cerchio">
+                    <span class="cerchio">URB</span>
+                    <span>Acquista Urbano</span>
+                </a>
+                <a href="/prenota.html?tipo=EXTRAURBANA" class="azione-cerchio">
+                    <span class="cerchio">EXT</span>
+                    <span>Acquista Extraurbano</span>
+                </a>
+                <a href="/abbonamento.html" class="azione-cerchio">
+                    <span class="cerchio">ABB</span>
+                    <span>Abbonamento</span>
+                </a>
+                <a href="/ondemand.html" class="azione-cerchio">
+                    <span class="cerchio">GRP</span>
+                    <span>On-Demand</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3>Profilo e Agevolazioni</h3>
+                <p><strong>Email:</strong> <span id="prof-email">-</span></p>
+                <p><strong>Codice Fiscale:</strong> <span id="prof-cf">-</span></p>
+                <p><strong>Data di nascita:</strong> <span id="prof-nascita">-</span></p>
+                <p><strong>Agevolazioni:</strong> <span id="prof-agev">-</span></p>
+                <p class="nota">Lo sconto compleanno (20%) viene applicato automaticamente nel giorno di nascita.</p>
+            </section>
+
+            <section class="box">
+                <h3>Stato Abbonamento e Credito</h3>
+                <p id="riepilogo-abbonamento">Nessun abbonamento attivo.</p>
+                <p id="riepilogo-titoli">-</p>
+                <p id="riepilogo-voucher">-</p>
+                <div class="azioni">
+                    <a href="/biglietti.html" class="btn btn-chiaro btn-piccolo">Vai ai Biglietti e Notifiche</a>
+                    <a href="/abbonamento.html" class="btn btn-chiaro btn-piccolo">Gestisci Abbonamento</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/home.js"></script>
+</body>
+</html>
