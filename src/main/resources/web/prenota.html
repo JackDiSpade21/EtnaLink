@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Acquista Biglietto</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/prenota.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink</span>
+        </div>
+        <nav>
+            <a href="/home.html">Home</a>
+            <a href="/prenota.html" class="attivo">Acquista</a>
+            <a href="/biglietti.html">Biglietti</a>
+            <a href="/abbonamento.html">Abbonamento</a>
+            <a href="/ondemand.html">On-Demand</a>
+            <a href="/documenti.html">Documenti</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="scheda-acquisto">
+            <h2 id="titolo-acquisto">Acquista Biglietto o Prenota Corsa</h2>
+
+            <h3>Filtri di ricerca</h3>
+            <div class="riga">
+                <div class="campo">
+                    <label for="filtro-tipo">Tipologia servizio</label>
+                    <select id="filtro-tipo">
+                        <option value="">Tutte</option>
+                        <option value="URBANA">Urbano</option>
+                        <option value="EXTRAURBANA">Extraurbano</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-partenza">Partenza</label>
+                    <select id="filtro-partenza"></select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-arrivo">Arrivo</label>
+                    <select id="filtro-arrivo"></select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-data">Data</label>
+                    <input id="filtro-data" type="date">
+                </div>
+            </div>
+
+            <div class="scelta-modalita">
+                <strong>Modalità:</strong>
+                <label><input type="radio" name="modalita" value="BIGLIETTO_SINGOLO" checked> Biglietto singolo</label>
+                <label><input type="radio" name="modalita" value="ABBONAMENTO"> Abbonamento</label>
+            </div>
+
+            <hr class="divisore">
+
+            <h3>Corsa e tratta</h3>
+            <div class="riga">
+                <div class="campo">
+                    <label for="corsa-select">Corsa programmata</label>
+                    <select id="corsa-select"></select>
+                </div>
+                <div class="campo">
+                    <label for="tratta-select">Tratta</label>
+                    <select id="tratta-select"></select>
+                </div>
+            </div>
+
+            <hr class="divisore">
+
+            <h3>Scelta posto</h3>
+            <p class="nota nota-mappa">Clicca su un posto libero nella mappa oppure scrivi il numero sotto.</p>
+            <div class="legenda-posti">
+                <span class="voce"><span class="quadratino posto-libero"></span>Libero</span>
+                <span class="voce"><span class="quadratino posto-premium"></span>Premium</span>
+                <span class="voce"><span class="quadratino posto-selezionato"></span>Selezionato</span>
+                <span class="voce"><span class="quadratino posto-occupato"></span>Occupato</span>
+            </div>
+            <div id="griglia-posti" class="griglia-posti"></div>
+
+            <form id="form-prenota">
+                <div class="riga">
+                    <div class="campo-corto">
+                        <label for="numero-posto">Numero posto</label>
+                        <input id="numero-posto" type="number" min="1" required>
+                    </div>
+                    <div id="box-codice-abb" class="campo-corto" hidden>
+                        <label for="codice-abbonamento">Codice abbonamento</label>
+                        <input id="codice-abbonamento" type="text" placeholder="es. ABB-0001">
+                    </div>
+                </div>
+
+                <div class="riepilogo-prezzo">
+                    Importo totale: <strong id="importo-valore">-</strong>
+                    <div id="nota-sconto" class="nota"></div>
+                </div>
+
+                <button type="submit" id="btn-conferma" class="btn-acquista">Acquista biglietto</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/prenota.js"></script>
+</body>
+</html>
