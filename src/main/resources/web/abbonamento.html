@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Abbonamento</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink</span>
+        </div>
+        <nav>
+            <a href="/home.html">Home</a>
+            <a href="/prenota.html">Acquista</a>
+            <a href="/biglietti.html">Biglietti</a>
+            <a href="/abbonamento.html" class="attivo">Abbonamento</a>
+            <a href="/ondemand.html">On-Demand</a>
+            <a href="/documenti.html">Documenti</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Abbonamento Attivo</h2>
+            <p id="info-abb">Nessun abbonamento attivo.</p>
+            <button type="button" id="btn-rinnova" class="btn btn-chiaro" hidden>RINNOVA ABBONAMENTO</button>
+        </section>
+
+        <section class="box">
+            <h2>Acquista Abbonamento</h2>
+            <form id="form-abbonamento">
+                <label for="abb-linea">Linea</label>
+                <select id="abb-linea"></select>
+
+                <label for="abb-politica">Formula Abbonamento</label>
+                <select id="abb-politica"></select>
+
+                <p id="dettagli-politica" class="nota" style="margin-top: 10px;"></p>
+
+                <div class="importo-box">
+                    <span class="nota">Importo</span><br>
+                    <strong id="abb-importo">-</strong>
+                    <div id="abb-sconto" class="nota"></div>
+                </div>
+
+                <button type="submit" class="btn btn-largo">ACQUISTA ABBONAMENTO</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/abbonamento.js"></script>
+</body>
+</html>
