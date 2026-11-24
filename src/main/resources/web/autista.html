@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Area Autista</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink — Area Autista</span>
+        </div>
+        <div class="topbar-utente">
+            <a href="/index.html" class="btn btn-chiaro btn-piccolo">Torna al login</a>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Profilo Autista Attivo</h2>
+            <div class="riga-campi">
+                <div>
+                    <label for="aut-select">Seleziona autista in organico</label>
+                    <select id="aut-select"></select>
+                </div>
+                <div>
+                    <label for="aut-cf-manuale">Oppure inserisci Codice Fiscale</label>
+                    <div class="azioni" style="margin-top: 4px;">
+                        <input id="aut-cf-manuale" type="text" maxlength="16" placeholder="es. VRDGPP75C12C351Y" style="flex: 1;">
+                        <button type="button" id="btn-carica-cf" class="btn btn-piccolo">Carica</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="box">
+            <h3>Corse Assegnate</h3>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Linea</th><th>Tipologia</th><th>Partenza</th><th>Arrivo previsto</th><th>Autobus</th><th>Stato</th><th>Ritardo</th></tr>
+                    </thead>
+                    <tbody id="tbody-corse"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3>Registra Fine Corsa</h3>
+                <p class="nota">Ritardi superiori a 30 minuti generano automaticamente i voucher di indennizzo.</p>
+                <form id="form-fine-corsa">
+                    <label for="fc-corsa">Corsa</label>
+                    <select id="fc-corsa"></select>
+
+                    <label for="fc-arrivo">Orario arrivo effettivo</label>
+                    <input id="fc-arrivo" type="datetime-local" required>
+
+                    <button type="submit" class="btn btn-largo">REGISTRA FINE CORSA</button>
+                </form>
+            </section>
+
+            <section class="box">
+                <h3>Comunica Variazione Operativa</h3>
+                <form id="form-variazione">
+                    <label for="var-corsa">Corsa</label>
+                    <select id="var-corsa"></select>
+
+                    <label for="var-tipo">Tipo variazione</label>
+                    <select id="var-tipo">
+                        <option value="DEVIAZIONE_PERCORSO">Deviazione percorso</option>
+                        <option value="RITARDO">Ritardo</option>
+                        <option value="GUASTO_VEICOLO">Guasto veicolo</option>
+                    </select>
+
+                    <label for="var-desc">Descrizione</label>
+                    <input id="var-desc" type="text" required placeholder="es. Deviazione su SP92 per lavori">
+
+                    <button type="submit" class="btn btn-largo">INVIA NOTIFICA AI PASSEGGERI</button>
+                </form>
+            </section>
+        </div>
+
+        <section class="box">
+            <h3>Dichiara Disponibilità Straordinario</h3>
+            <form id="form-straordinario">
+                <div class="riga-campi">
+                    <div><label for="str-data">Data</label><input id="str-data" type="date" required></div>
+                    <div><label for="str-inizio">Ora inizio</label><input id="str-inizio" type="time" value="15:00" required></div>
+                    <div><label for="str-fine">Ora fine</label><input id="str-fine" type="time" value="19:00" required></div>
+                </div>
+                <button type="submit" class="btn">AGGIUNGI STRAORDINARIO</button>
+            </form>
+
+            <div class="riga-campi" style="margin-top: 18px;">
+                <div>
+                    <h4>Le Mie Fasce Straordinarie</h4>
+                    <div class="tabella-wrap">
+                        <table>
+                            <thead><tr><th>Data</th><th>Inizio</th><th>Fine</th><th>Azione</th></tr></thead>
+                            <tbody id="tbody-straordinari"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h4>Turni Ordinari Assegnati (sola lettura)</h4>
+                    <div class="tabella-wrap" style="max-height: 260px; overflow-y: auto;">
+                        <table>
+                            <thead><tr><th>Data</th><th>Inizio</th><th>Fine</th></tr></thead>
+                            <tbody id="tbody-ordinari"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/autista.js"></script>
+</body>
+</html>
