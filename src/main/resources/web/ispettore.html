@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink - Area Ispettore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink — Ispettore di Bordo</span>
+        </div>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Controllo Posti e Convalida Titoli</h2>
+
+            <label for="isp-corsa">Seleziona Corsa</label>
+            <select id="isp-corsa" style="max-width: 520px;"></select>
+
+            <div class="legenda">
+                <span class="legenda-voce"><span class="quadretto posto-libero"></span>Libero</span>
+                <span class="legenda-voce"><span class="quadretto posto-valido"></span>Da convalidare</span>
+                <span class="legenda-voce"><span class="quadretto posto-convalidato"></span>Convalidato</span>
+                <span class="legenda-voce"><span class="quadretto posto-indennizzato"></span>Indennizzato</span>
+                <span class="legenda-voce"><span class="quadretto posto-annullato"></span>Annullato</span>
+            </div>
+
+            <div id="griglia-posti" class="griglia-posti"></div>
+        </section>
+
+        <section class="box">
+            <h3>Convalida Titolo a Bordo</h3>
+            <form id="form-convalida">
+                <div class="riga-campi">
+                    <div>
+                        <label for="val-corsa">Codice corsa</label>
+                        <input id="val-corsa" type="text" readonly>
+                    </div>
+                    <div>
+                        <label for="val-pren">Codice prenotazione</label>
+                        <input id="val-pren" type="text" required placeholder="es. PRN-0001">
+                    </div>
+                    <div>
+                        <label for="val-posto">Posto occupato</label>
+                        <input id="val-posto" type="number" min="1" required>
+                    </div>
+                </div>
+
+                <div class="opzioni-inline">
+                    <label><input id="val-requisiti" type="checkbox" checked> Requisiti per eventuali riduzioni verificati</label>
+                </div>
+
+                <button type="submit" class="btn">CONVALIDA TITOLO</button>
+            </form>
+        </section>
+
+        <section class="box">
+            <h3>Elenco Prenotazioni sulla Corsa</h3>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Viaggiatore</th><th>Posto</th><th>Tratta</th><th>Modalità</th><th>Agevolazioni</th><th>Stato</th><th>Azione</th></tr>
+                    </thead>
+                    <tbody id="tbody-prenotazioni"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/ispettore.js"></script>
+</body>
+</html>
