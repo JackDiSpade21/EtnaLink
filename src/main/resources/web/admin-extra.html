@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink Admin - On-Demand e Documentazione</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink Admin</span>
+        </div>
+        <nav>
+            <a href="/admin-rete.html">Rete e Avvisi</a>
+            <a href="/admin-flotta.html">Flotta</a>
+            <a href="/admin-corse.html">Corse e Politiche</a>
+            <a href="/admin-autisti.html">Autisti e Stipendi</a>
+            <a href="/admin-extra.html" class="attivo">On-Demand e Doc</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Richieste Autobus On-Demand</h2>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Richiedente</th><th>Linea e Tratte</th><th>Mezzo</th><th>Partec.</th><th>Orario</th><th>Autista</th><th>Stato</th><th>Azioni</th></tr>
+                    </thead>
+                    <tbody id="tbody-ondemand"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="box">
+            <h2>Gestione Documentazione di Linea</h2>
+            <label for="doc-linea">Seleziona Linea</label>
+            <select id="doc-linea" style="max-width: 380px;"></select>
+
+            <div id="albero-doc" style="margin-top: 14px;"></div>
+
+            <div id="box-anteprima" class="msg msg-info" style="margin-top: 12px;" hidden></div>
+
+            <div class="riga-campi" style="margin-top: 18px;">
+                <form id="form-cartella">
+                    <h3>Crea Sottocartella</h3>
+                    <label for="dir-genitore">Cartella di destinazione</label>
+                    <select id="dir-genitore"></select>
+
+                    <label for="dir-nome">Nome cartella</label>
+                    <input id="dir-nome" type="text" required placeholder="es. Orari_Invernali">
+
+                    <label for="dir-desc">Descrizione</label>
+                    <input id="dir-desc" type="text">
+
+                    <button type="submit" class="btn btn-largo">CREA CARTELLA</button>
+                </form>
+
+                <form id="form-documento">
+                    <h3>Carica Nuovo Documento</h3>
+                    <label for="doc-genitore">Cartella di destinazione</label>
+                    <select id="doc-genitore"></select>
+
+                    <label for="doc-nome">Nome file o risorsa</label>
+                    <input id="doc-nome" type="text" required placeholder="es. orari_2026.pdf">
+
+                    <label for="doc-tipo">Tipologia</label>
+                    <select id="doc-tipo">
+                        <option value="TABELLA_ORARI_PDF">Tabella orari (PDF)</option>
+                        <option value="MAPPA_PERCORSO">Mappa percorso</option>
+                        <option value="REGOLAMENTO_BORDO">Regolamento di bordo</option>
+                        <option value="AVVISO_TESTUALE">Avviso testuale</option>
+                        <option value="LINK_INFORMATIVO">Link informativo</option>
+                    </select>
+
+                    <label for="doc-desc">Descrizione</label>
+                    <input id="doc-desc" type="text">
+
+                    <label for="doc-file">File dal computer (opzionale)</label>
+                    <input id="doc-file" type="file">
+
+                    <label for="doc-testo">Oppure testo / URL</label>
+                    <input id="doc-testo" type="text" placeholder="https://etnalink.it/... oppure testo">
+
+                    <button type="submit" class="btn btn-largo">CARICA DOCUMENTO</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-extra.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink Admin - Autisti e Stipendi</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink Admin</span>
+        </div>
+        <nav>
+            <a href="/admin-rete.html">Rete e Avvisi</a>
+            <a href="/admin-flotta.html">Flotta</a>
+            <a href="/admin-corse.html">Corse e Politiche</a>
+            <a href="/admin-autisti.html" class="attivo">Autisti e Stipendi</a>
+            <a href="/admin-extra.html">On-Demand e Doc</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Organico Autisti</h2>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice Fiscale</th><th>Nominativo</th><th>Stipendio Fisso</th><th>Fasce Turno</th><th>Azioni</th></tr>
+                    </thead>
+                    <tbody id="tbody-autisti"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3 id="titolo-autista">Inserisci Autista</h3>
+                <form id="form-autista">
+                    <label for="aut-nome">Nome</label>
+                    <input id="aut-nome" type="text" required>
+
+                    <label for="aut-cognome">Cognome</label>
+                    <input id="aut-cognome" type="text" required>
+
+                    <label for="aut-cf">Codice Fiscale (16 caratteri)</label>
+                    <input id="aut-cf" type="text" maxlength="16" required>
+
+                    <label for="aut-stip">Stipendio fisso (EUR)</label>
+                    <input id="aut-stip" type="number" step="50" min="1" value="1800" required>
+
+                    <div class="azioni">
+                        <button type="submit" id="btn-salva-aut" class="btn">INSERISCI AUTISTA</button>
+                        <button type="button" id="btn-annulla-aut" class="btn btn-chiaro" hidden>Annulla</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="box">
+                <h3>Assegna Turno Ordinario</h3>
+                <form id="form-turno">
+                    <label for="trn-cf">Autista</label>
+                    <select id="trn-cf"></select>
+
+                    <label for="trn-data">Data</label>
+                    <input id="trn-data" type="date" required>
+
+                    <div class="riga-campi">
+                        <div><label for="trn-inizio">Ora inizio</label><input id="trn-inizio" type="time" value="06:00" required></div>
+                        <div><label for="trn-fine">Ora fine</label><input id="trn-fine" type="time" value="14:00" required></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-largo">ASSEGNA TURNO</button>
+                </form>
+            </section>
+
+            <section class="box">
+                <h3>Calcolo Stipendio Mensile</h3>
+                <p class="nota">Straordinario On-Demand: 25,00 EUR/ora.</p>
+                <form id="form-stipendio">
+                    <label for="stp-cf">Autista</label>
+                    <select id="stp-cf"></select>
+
+                    <div class="riga-campi">
+                        <div><label for="stp-mese">Mese</label><input id="stp-mese" type="number" min="1" max="12" required></div>
+                        <div><label for="stp-anno">Anno</label><input id="stp-anno" type="number" min="2000" required></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-largo">CALCOLA STIPENDIO</button>
+                </form>
+                <p id="risultato-stipendio" class="msg" style="margin-top: 12px;"></p>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-autisti.js"></script>
+</body>
+</html>
