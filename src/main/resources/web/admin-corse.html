@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink Admin - Corse e Politiche</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink Admin</span>
+        </div>
+        <nav>
+            <a href="/admin-rete.html">Rete e Avvisi</a>
+            <a href="/admin-flotta.html">Flotta</a>
+            <a href="/admin-corse.html" class="attivo">Corse e Politiche</a>
+            <a href="/admin-autisti.html">Autisti e Stipendi</a>
+            <a href="/admin-extra.html">On-Demand e Doc</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2 id="titolo-corsa">Programma Nuova Corsa</h2>
+            <form id="form-corsa">
+                <div class="riga-campi">
+                    <div><label for="crs-linea">Linea attiva</label><select id="crs-linea"></select></div>
+                    <div>
+                        <label for="crs-tipo">Tipologia</label>
+                        <select id="crs-tipo">
+                            <option value="DI_LINEA">Di linea</option>
+                            <option value="ON_DEMAND">On-Demand</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="crs-cadenza">Cadenza</label>
+                        <select id="crs-cadenza">
+                            <option value="GIORNALIERA">Giornaliera</option>
+                            <option value="SETTIMANALE">Settimanale</option>
+                            <option value="MENSILE">Mensile</option>
+                            <option value="UNICA">Unica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="riga-campi">
+                    <div><label for="crs-partenza">Partenza</label><input id="crs-partenza" type="datetime-local" required></div>
+                    <div><label for="crs-arrivo">Arrivo previsto</label><input id="crs-arrivo" type="datetime-local" required></div>
+                    <div><label for="crs-termine">Termine prenotazioni</label><input id="crs-termine" type="datetime-local" required></div>
+                </div>
+
+                <div class="riga-campi">
+                    <div><label for="crs-bus">Autobus</label><select id="crs-bus"></select></div>
+                    <div><label for="crs-autista">Autista</label><select id="crs-autista"></select></div>
+                </div>
+
+                <div class="azioni">
+                    <button type="submit" id="btn-salva-corsa" class="btn">PROGRAMMA CORSA</button>
+                    <button type="button" id="btn-annulla-corsa" class="btn btn-chiaro" hidden>Annulla modifica</button>
+                </div>
+            </form>
+
+            <h3 style="margin-top: 22px;">Elenco Corse</h3>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Linea</th><th>Tipo</th><th>Partenza</th><th>Arrivo</th><th>Bus</th><th>Autista</th><th>Stato</th><th>Azioni</th></tr>
+                    </thead>
+                    <tbody id="tbody-corse"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="box">
+            <h2 id="titolo-politica">Nuova Politica di Abbonamento</h2>
+            <form id="form-politica">
+                <div class="riga-campi">
+                    <div><label for="pol-linea">Linea</label><select id="pol-linea"></select></div>
+                    <div>
+                        <label for="pol-durata">Durata</label>
+                        <select id="pol-durata">
+                            <option value="GIORNALIERO">Giornaliero</option>
+                            <option value="SETTIMANALE">Settimanale</option>
+                            <option value="MENSILE">Mensile</option>
+                        </select>
+                    </div>
+                    <div><label for="pol-prezzo">Prezzo listino (EUR)</label><input id="pol-prezzo" type="number" step="0.5" min="0.5" value="25" required></div>
+                </div>
+
+                <div class="riga-campi">
+                    <div><label for="pol-max">Max corse al giorno (0 = illimitate)</label><input id="pol-max" type="number" min="0" value="4"></div>
+                    <div><label for="pol-attesa">Minuti attesa (0 = nessuno)</label><input id="pol-attesa" type="number" min="0" value="0"></div>
+                </div>
+
+                <div class="opzioni-inline">
+                    <label><input id="pol-premium" type="checkbox"> Include posti Premium senza supplemento</label>
+                </div>
+
+                <div class="azioni">
+                    <button type="submit" id="btn-salva-pol" class="btn">CREA POLITICA</button>
+                    <button type="button" id="btn-annulla-pol" class="btn btn-chiaro" hidden>Annulla modifica</button>
+                </div>
+            </form>
+
+            <h3 style="margin-top: 22px;">Politiche Configurate</h3>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Linea</th><th>Durata</th><th>Listino</th><th>Premium</th><th>Max/gg</th><th>Attesa</th><th>Azioni</th></tr>
+                    </thead>
+                    <tbody id="tbody-politiche"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-corse.js"></script>
+</body>
+</html>

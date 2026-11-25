@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink Admin - Rete e Avvisi</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink Admin</span>
+        </div>
+        <nav>
+            <a href="/admin-rete.html" class="attivo">Rete e Avvisi</a>
+            <a href="/admin-flotta.html">Flotta</a>
+            <a href="/admin-corse.html">Corse e Politiche</a>
+            <a href="/admin-autisti.html">Autisti e Stipendi</a>
+            <a href="/admin-extra.html">On-Demand e Doc</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2>Linee e Tratte</h2>
+            <div class="tabella-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Codice</th><th>Nome</th><th>Tipologia</th><th>Stato</th><th>Tratte e Tariffa Base</th><th>Azione</th></tr>
+                    </thead>
+                    <tbody id="tbody-linee"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3>Crea Nuova Linea in Bozza</h3>
+                <form id="form-linea">
+                    <label for="lin-nome">Nome linea</label>
+                    <input id="lin-nome" type="text" required placeholder="es. Catania - Taormina">
+
+                    <label for="lin-tipo">Tipologia</label>
+                    <select id="lin-tipo">
+                        <option value="EXTRAURBANA">Extraurbana</option>
+                        <option value="URBANA">Urbana</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-largo">CREA LINEA IN BOZZA</button>
+                </form>
+            </section>
+
+            <section class="box">
+                <h3>Aggiungi Tratta a Linea</h3>
+                <form id="form-tratta">
+                    <label for="tr-linea">Linea</label>
+                    <select id="tr-linea"></select>
+
+                    <div class="riga-campi">
+                        <div><label for="tr-partenza">Partenza</label><input id="tr-partenza" type="text" required></div>
+                        <div><label for="tr-destinazione">Destinazione</label><input id="tr-destinazione" type="text" required></div>
+                    </div>
+
+                    <div class="riga-campi">
+                        <div><label for="tr-km">Chilometri</label><input id="tr-km" type="number" step="0.1" min="0.1" value="15" required></div>
+                        <div><label for="tr-eurkm">Prezzo EUR/km</label><input id="tr-eurkm" type="number" step="0.01" min="0.01" value="0.16" required></div>
+                    </div>
+
+                    <div class="riga-campi">
+                        <div><label for="tr-fatnome">Fattore territoriale (opz.)</label><input id="tr-fatnome" type="text" placeholder="ZONA_MONTANA"></div>
+                        <div><label for="tr-fatcoeff">Maggiorazione</label><input id="tr-fatcoeff" type="number" step="0.05" min="0" value="0.20"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-largo">AGGIUNGI TRATTA</button>
+                </form>
+            </section>
+        </div>
+
+        <div class="riga-campi">
+            <section class="box">
+                <h3>Invia Avviso Amministrativo</h3>
+                <form id="form-avviso">
+                    <label for="avv-linea">Linea</label>
+                    <select id="avv-linea"></select>
+
+                    <label for="avv-titolo">Titolo avviso</label>
+                    <input id="avv-titolo" type="text" required placeholder="es. Allerta meteo">
+
+                    <label for="avv-msg">Messaggio</label>
+                    <textarea id="avv-msg" rows="3" required></textarea>
+
+                    <button type="submit" class="btn btn-largo">PUBBLICA E NOTIFICA</button>
+                </form>
+            </section>
+
+            <section class="box">
+                <h3>Storico Avvisi Pubblicati</h3>
+                <div class="tabella-wrap">
+                    <table>
+                        <thead><tr><th>Linea</th><th>Data/Ora</th><th>Oggetto</th><th>Messaggio</th></tr></thead>
+                        <tbody id="tbody-avvisi"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-rete.js"></script>
+</body>
+</html>

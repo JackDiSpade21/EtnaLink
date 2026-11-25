@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtnaLink Admin - Flotta Autobus</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="/img/EtnaLink.png" alt="EtnaLink">
+            <span>EtnaLink Admin</span>
+        </div>
+        <nav>
+            <a href="/admin-rete.html">Rete e Avvisi</a>
+            <a href="/admin-flotta.html" class="attivo">Flotta</a>
+            <a href="/admin-corse.html">Corse e Politiche</a>
+            <a href="/admin-autisti.html">Autisti e Stipendi</a>
+            <a href="/admin-extra.html">On-Demand e Doc</a>
+        </nav>
+        <div class="topbar-utente">
+            <span id="nome-utente"></span>
+            <button type="button" id="btn-logout" class="btn btn-chiaro btn-piccolo">Esci</button>
+        </div>
+    </header>
+
+    <main class="contenitore">
+        <p id="messaggio" class="msg"></p>
+
+        <section class="box">
+            <h2 id="titolo-bus">Configura Nuovo Autobus</h2>
+            <p class="nota">Clicca su ciascun sedile nella griglia per selezionarlo e impostarne tipologia e caratteristica.</p>
+
+            <form id="form-bus">
+                <div class="riga-campi">
+                    <div>
+                        <label for="bus-targa">Targa</label>
+                        <input id="bus-targa" type="text" required placeholder="es. ETN123AB">
+                    </div>
+                    <div>
+                        <label for="bus-tipo">Tipologia veicolo</label>
+                        <select id="bus-tipo">
+                            <option value="STANDARD">Standard</option>
+                            <option value="VIP">VIP (richiede almeno 1 posto Premium)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bus-capienza">Capienza (1 - 40)</label>
+                        <input id="bus-capienza" type="number" min="1" max="40" value="4" required>
+                    </div>
+                </div>
+
+                <div class="legenda">
+                    <span class="legenda-voce"><span class="quadretto posto-semplice"></span>Posto Semplice</span>
+                    <span class="legenda-voce"><span class="quadretto posto-premium"></span>Posto Premium</span>
+                </div>
+
+                <div class="opzioni-inline">
+                    <label><input type="checkbox" id="chk-click-rapido"> Click rapido: alterna Semplice / Premium</label>
+                    <button type="button" id="btn-tutti-semplici" class="btn btn-chiaro btn-piccolo">Tutti Semplici</button>
+                    <button type="button" id="btn-meta-premium" class="btn btn-chiaro btn-piccolo">Prima metà Premium</button>
+                </div>
+
+                <div id="griglia-editor" class="griglia-posti"></div>
+
+                <div class="riga-campi" style="max-width: 480px; margin-top: 10px;">
+                    <div>
+                        <label for="posto-sel-tipo" id="posto-sel-titolo">Posto 1 — Tipologia</label>
+                        <select id="posto-sel-tipo">
+                            <option value="SEMPLICE">Semplice</option>
+                            <option value="PREMIUM">Premium</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="posto-sel-feat">Caratteristica sedile</label>
+                        <select id="posto-sel-feat">
+                            <option value="STANDARD">Standard</option>
+                            <option value="FINESTRINO">Finestrino</option>
+                            <option value="USCITA">Vicino uscita</option>
+                            <option value="TAVOLINO">Con tavolino</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="azioni">
+                    <button type="submit" id="btn-salva-bus" class="btn">AGGIUNGI AUTOBUS</button>
+                    <button type="button" id="btn-annulla-bus" class="btn btn-chiaro" hidden>Annulla modifica</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="box">
+            <h3>Flotta Aziendale</h3>
+            <div id="lista-flotta"></div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-flotta.js"></script>
+</body>
+</html>
