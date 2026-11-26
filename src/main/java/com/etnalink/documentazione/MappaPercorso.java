@@ -1,8 +1,5 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
-
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,11 +13,9 @@ public class MappaPercorso extends DocumentoLinea {
     private final String scalaMappa;
 
     public MappaPercorso(String nome, String descrizione, String pathRelativo,
-                         long dimensioneBytes, String codiceLinea,
-                         IDocumentazioneLineaRepository repository,
+                         byte[] contenuto, String codiceLinea,
                          String risoluzione, String scalaMappa) {
-        super(nome, descrizione, pathRelativo, dimensioneBytes, codiceLinea,
-                TipoDocumentoLinea.MAPPA_PERCORSO, repository);
+        super(nome, descrizione, pathRelativo, contenuto, codiceLinea, TipoDocumentoLinea.MAPPA_PERCORSO);
         this.risoluzione = risoluzione != null ? risoluzione : "1920x1080";
         this.scalaMappa = scalaMappa != null ? scalaMappa : "1:25000";
     }
@@ -40,18 +35,6 @@ public class MappaPercorso extends DocumentoLinea {
         extra.put("scalaMappa", scalaMappa);
         String testo = "Mappa Percorso Linea " + codiceLinea + " [Risoluzione: " + risoluzione + ", Scala: " + scalaMappa + "]";
         return new AnteprimaDocumento(id, nome, descrizione, tipo, getMimeType(), testo, dimensioneBytes, extra);
-    }
-
-    @Override
-    public byte[] scarica() {
-        if (repository == null) {
-            return new byte[0];
-        }
-        try {
-            return repository.leggiFile(pathRelativo);
-        } catch (IOException e) {
-            throw new RuntimeException("Impossibile scaricare la mappa percorso: " + e.getMessage(), e);
-        }
     }
 
     @Override

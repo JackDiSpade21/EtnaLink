@@ -1,36 +1,19 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PolymorphismDocumentoLineaTest {
 
-    @TempDir
-    Path tempDir;
-
-    private IDocumentazioneLineaRepository repository;
-
-    @BeforeEach
-    void setUp() {
-        repository = new FileSystemDocumentazioneLineaRepository(tempDir);
-    }
-
     @Test
-    void testTabellaOrariPdfMimeTypeAnteprimaEScarica() throws IOException {
+    void testTabellaOrariPdfMimeTypeAnteprimaEScarica() {
         byte[] pdfBytes = "%PDF-1.4 Orario".getBytes(StandardCharsets.UTF_8);
-        repository.salvaFile("LIN-01/orari.pdf", pdfBytes);
         DocumentoLinea tabella = new TabellaOrariPdf(
                 "orari.pdf", "Orari invernali", "LIN-01/orari.pdf",
-                pdfBytes.length, "LIN-01", repository, 4, "INVERNALE"
+                pdfBytes, "LIN-01", 4, "INVERNALE"
         );
 
         assertEquals("application/pdf", tabella.getMimeType());
@@ -40,12 +23,11 @@ class PolymorphismDocumentoLineaTest {
     }
 
     @Test
-    void testMappaPercorsoMimeTypeAnteprimaEScarica() throws IOException {
+    void testMappaPercorsoMimeTypeAnteprimaEScarica() {
         byte[] pngBytes = "PNG_DATA".getBytes(StandardCharsets.UTF_8);
-        repository.salvaFile("LIN-01/mappa.png", pngBytes);
         DocumentoLinea mappa = new MappaPercorso(
                 "mappa.png", "Mappa fermate", "LIN-01/mappa.png",
-                pngBytes.length, "LIN-01", repository, "3840x2160", "1:10000"
+                pngBytes, "LIN-01", "3840x2160", "1:10000"
         );
 
         assertEquals("image/png", mappa.getMimeType());
@@ -55,12 +37,11 @@ class PolymorphismDocumentoLineaTest {
     }
 
     @Test
-    void testRegolamentoBordoMimeTypeAnteprimaEScarica() throws IOException {
+    void testRegolamentoBordoMimeTypeAnteprimaEScarica() {
         byte[] regBytes = "%PDF-1.4 Regolamento".getBytes(StandardCharsets.UTF_8);
-        repository.salvaFile("LIN-01/regolamento.pdf", regBytes);
         DocumentoLinea regolamento = new RegolamentoBordo(
                 "regolamento.pdf", "Condizioni di trasporto", "LIN-01/regolamento.pdf",
-                regBytes.length, "LIN-01", repository, "v3.1"
+                regBytes, "LIN-01", "v3.1"
         );
 
         assertEquals("application/pdf", regolamento.getMimeType());
@@ -69,12 +50,11 @@ class PolymorphismDocumentoLineaTest {
     }
 
     @Test
-    void testAvvisoTestualeMimeTypeAnteprimaEScarica() throws IOException {
+    void testAvvisoTestualeMimeTypeAnteprimaEScarica() {
         byte[] txtBytes = "Avviso importante: obbligo catene a bordo".getBytes(StandardCharsets.UTF_8);
-        repository.salvaFile("LIN-01/avviso.txt", txtBytes);
         DocumentoLinea avviso = new AvvisoTestuale(
                 "avviso.txt", "Nota invernale", "LIN-01/avviso.txt",
-                txtBytes.length, "LIN-01", repository
+                txtBytes, "LIN-01"
         );
 
         assertEquals("text/plain", avviso.getMimeType());
@@ -86,7 +66,7 @@ class PolymorphismDocumentoLineaTest {
     void testLinkInformativoMimeTypeAnteprimaEScarica() {
         DocumentoLinea link = new LinkInformativo(
                 "Meteo Etna", "Bollettino vulcanologico",
-                "https://www.etnalink.it/meteo-etna", "LIN-01", repository
+                "https://www.etnalink.it/meteo-etna", "LIN-01"
         );
 
         assertEquals("text/uri-list", link.getMimeType());

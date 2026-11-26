@@ -1,23 +1,17 @@
 package com.etnalink.controller;
 
 import com.etnalink.documentazione.*;
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
 import com.etnalink.generator.ClockProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DocumentazioneLineaControllerTest {
-
-    @TempDir
-    Path tempDir;
 
     private EtnaLink etnaLink;
     private DocumentazioneLineaController controller;
@@ -29,7 +23,6 @@ class DocumentazioneLineaControllerTest {
         etnaLink = EtnaLink.getInstance();
         etnaLink.inizializzaDatiDiBase();
         controller = etnaLink.getDocumentazioneLineaController();
-        controller.setRepository(new FileSystemDocumentazioneLineaRepository(tempDir));
     }
 
     @AfterEach

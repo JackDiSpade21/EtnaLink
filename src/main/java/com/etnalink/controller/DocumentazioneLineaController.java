@@ -1,48 +1,27 @@
 package com.etnalink.controller;
 
 import com.etnalink.documentazione.*;
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
+import com.etnalink.dominio.CatalogoAziendale;
 import com.etnalink.dominio.Linea;
-
-import java.io.IOException;
 
 /**
  * Controller (GRASP Controller) per:
  * - UC14: Gestione documentazione e mappe di linea (Amministratore)
  * - UC15: Consultazione documentazione di linea (Viaggiatore)
- * Coordina la struttura ad albero Composite (ElementoDocumentazione, CartellaDocumentazione, DocumentoLinea)
- * e disaccoppia la persistenza su disco tramite IDocumentazioneLineaRepository (Pure Fabrication & Indirection).
+ * Coordina la struttura ad albero Composite (ElementoDocumentazione, CartellaDocumentazione,
+ * DocumentoLinea).
  */
 public class DocumentazioneLineaController {
 
-    private final EtnaLink etnaLink;
-    private IDocumentazioneLineaRepository repository;
+    private final CatalogoAziendale catalogo;
 
-    public DocumentazioneLineaController(EtnaLink etnaLink) {
-        this(etnaLink, new FileSystemDocumentazioneLineaRepository());
-    }
-
-    public DocumentazioneLineaController(EtnaLink etnaLink, IDocumentazioneLineaRepository repository) {
-        this.etnaLink = etnaLink;
-        this.repository = repository;
-    }
-
-    public IDocumentazioneLineaRepository getRepository() {
-        return repository;
-    }
-
-    public void setRepository(IDocumentazioneLineaRepository repository) {
-        if (repository != null) {
-            this.repository = repository;
-        }
+    public DocumentazioneLineaController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     public CartellaDocumentazione inizializzaDocumentazioneLinea(Linea linea) {
         if (linea == null) return null;
-        CartellaDocumentazione radice = linea.getCartellaRadice();
-        repository.creaDirectory(radice.getPathRelativo());
-        return radice;
+        return linea.getCartellaRadice();
     }
 
     // UC14: GESTIONE DOCUMENTAZIONE E MAPPE DI LINEA (AMMINISTRATORE)
@@ -52,7 +31,7 @@ public class DocumentazioneLineaController {
         if (nomeCartella == null || nomeCartella.trim().isEmpty()) {
             throw new IllegalArgumentException("Il nome della cartella non può essere vuoto.");
         }
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
@@ -70,9 +49,7 @@ public class DocumentazioneLineaController {
         }
 
         String nomePulito = nomeCartella.trim().replaceAll("[^a-zA-Z0-9_\\-\\s]", "_");
-        CartellaDocumentazione nuova = genitore.creaSubCartella(nomePulito, descrizione);
-        repository.creaDirectory(nuova.getPathRelativo());
-        return nuova;
+        return genitore.creaSubCartella(nomePulito, descrizione);
     }
 
     public DocumentoLinea caricaDocumento(String codiceLinea, String idCartellaGenitore,
@@ -85,7 +62,7 @@ public class DocumentazioneLineaController {
             throw new IllegalArgumentException("Il tipo di documento di linea è obbligatorio.");
         }
 
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
@@ -102,22 +79,11 @@ public class DocumentazioneLineaController {
             throw new IllegalArgumentException("Cartella di destinazione non trovata: " + idCartellaGenitore);
         }
 
-        DocumentoLinea doc = genitore.creaDocumento(nomeFile.trim(), descrizione, tipo, contenuto, repository);
-
-        if (tipo != TipoDocumentoLinea.LINK_INFORMATIVO) {
-            try {
-                repository.salvaFile(doc.getPathRelativo(), contenuto);
-            } catch (IOException e) {
-                genitore.rimuoviElemento(doc.getId());
-                throw new RuntimeException("Errore durante il salvataggio fisico del documento: " + e.getMessage(), e);
-            }
-        }
-
-        return doc;
+        return genitore.creaDocumento(nomeFile.trim(), descrizione, tipo, contenuto);
     }
 
     public boolean eliminaElemento(String codiceLinea, String idElemento) {
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
@@ -131,19 +97,13 @@ public class DocumentazioneLineaController {
             throw new IllegalStateException("Impossibile eliminare la cartella radice della linea.");
         }
 
-        if (elem.isCartella()) {
-            repository.eliminaDirectory(elem.getPathRelativo());
-        } else {
-            repository.eliminaFile(elem.getPathRelativo());
-        }
-
         return radice.rimuoviElemento(idElemento);
     }
 
     // UC15: CONSULTAZIONE DOCUMENTAZIONE DI LINEA (VIAGGIATORE)
 
     public CartellaDocumentazione getAlberoDocumentazioneLinea(String codiceLinea) {
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
@@ -152,8 +112,8 @@ public class DocumentazioneLineaController {
 
     public ElementoDocumentazione trovaElementoById(String idElemento) {
         if (idElemento == null) return null;
-        for (Linea l : etnaLink.getLinee()) {
-            ElementoDocumentazione trovato = l.getCartellaRadice().trovaElemento(idElemento);
+        for (Linea l : catalogo.getLinee()) {
+            ElementoDocumentazione trovato = l.trovaElementoDocumentazione(idElemento);
             if (trovato != null) {
                 return trovato;
             }

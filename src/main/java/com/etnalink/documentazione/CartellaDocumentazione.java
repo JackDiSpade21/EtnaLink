@@ -1,6 +1,5 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
 import com.etnalink.generator.ClockProvider;
 
 import java.nio.charset.StandardCharsets;
@@ -9,8 +8,8 @@ import java.util.*;
 
 /**
  * Composite (GoF Structural Pattern) & Creator (GRASP):
- * Rappresenta una cartella capace di contenere ricorsivamente altri ElementoDocumentazione
- * (sottocartelle o istanze di DocumentoLinea).
+ * Rappresenta una cartella capace di contenere ricorsivamente altri
+ * ElementoDocumentazione (sottocartelle o istanze di DocumentoLinea).
  */
 public class CartellaDocumentazione implements ElementoDocumentazione {
 
@@ -164,32 +163,31 @@ public class CartellaDocumentazione implements ElementoDocumentazione {
      * e la registra tra i figli della cartella.
      */
     public DocumentoLinea creaDocumento(String nomeFile, String descrizione, TipoDocumentoLinea tipo,
-                                        byte[] contenuto, IDocumentazioneLineaRepository repo) {
+                                        byte[] contenuto) {
         String subPath = (pathRelativo == null || pathRelativo.isEmpty())
                 ? nomeFile
                 : pathRelativo + "/" + nomeFile;
-        long dimensione = contenuto != null ? contenuto.length : 0;
 
         DocumentoLinea doc;
         switch (tipo) {
             case TABELLA_ORARI_PDF:
-                doc = new TabellaOrariPdf(nomeFile, descrizione, subPath, dimensione, this.codiceLinea, repo, 2, "ANNUALE");
+                doc = new TabellaOrariPdf(nomeFile, descrizione, subPath, contenuto, this.codiceLinea, 2, "ANNUALE");
                 break;
             case MAPPA_PERCORSO:
-                doc = new MappaPercorso(nomeFile, descrizione, subPath, dimensione, this.codiceLinea, repo, "1920x1080", "1:25000");
+                doc = new MappaPercorso(nomeFile, descrizione, subPath, contenuto, this.codiceLinea, "1920x1080", "1:25000");
                 break;
             case REGOLAMENTO_BORDO:
-                doc = new RegolamentoBordo(nomeFile, descrizione, subPath, dimensione, this.codiceLinea, repo, "v2.0");
+                doc = new RegolamentoBordo(nomeFile, descrizione, subPath, contenuto, this.codiceLinea, "v2.0");
                 break;
             case LINK_INFORMATIVO:
                 String url = (contenuto != null && contenuto.length > 0)
                         ? new String(contenuto, StandardCharsets.UTF_8)
                         : subPath;
-                doc = new LinkInformativo(nomeFile, descrizione, url, this.codiceLinea, repo);
+                doc = new LinkInformativo(nomeFile, descrizione, url, this.codiceLinea);
                 break;
             case AVVISO_TESTUALE:
             default:
-                doc = new AvvisoTestuale(nomeFile, descrizione, subPath, dimensione, this.codiceLinea, repo);
+                doc = new AvvisoTestuale(nomeFile, descrizione, subPath, contenuto, this.codiceLinea);
                 break;
         }
         this.aggiungiElemento(doc);

@@ -1,8 +1,5 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
-
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,11 +12,9 @@ public class RegolamentoBordo extends DocumentoLinea {
     private final String versioneRegolamento;
 
     public RegolamentoBordo(String nome, String descrizione, String pathRelativo,
-                            long dimensioneBytes, String codiceLinea,
-                            IDocumentazioneLineaRepository repository,
+                            byte[] contenuto, String codiceLinea,
                             String versioneRegolamento) {
-        super(nome, descrizione, pathRelativo, dimensioneBytes, codiceLinea,
-                TipoDocumentoLinea.REGOLAMENTO_BORDO, repository);
+        super(nome, descrizione, pathRelativo, contenuto, codiceLinea, TipoDocumentoLinea.REGOLAMENTO_BORDO);
         this.versioneRegolamento = versioneRegolamento != null ? versioneRegolamento : "v1.0";
     }
 
@@ -33,18 +28,6 @@ public class RegolamentoBordo extends DocumentoLinea {
         extra.put("versioneRegolamento", versioneRegolamento);
         String testo = "Regolamento di Bordo (" + versioneRegolamento + ") - Linea " + codiceLinea;
         return new AnteprimaDocumento(id, nome, descrizione, tipo, getMimeType(), testo, dimensioneBytes, extra);
-    }
-
-    @Override
-    public byte[] scarica() {
-        if (repository == null) {
-            return new byte[0];
-        }
-        try {
-            return repository.leggiFile(pathRelativo);
-        } catch (IOException e) {
-            throw new RuntimeException("Impossibile scaricare il regolamento di bordo: " + e.getMessage(), e);
-        }
     }
 
     @Override

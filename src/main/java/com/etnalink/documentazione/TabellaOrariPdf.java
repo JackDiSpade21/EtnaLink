@@ -1,8 +1,5 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
-
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,11 +13,9 @@ public class TabellaOrariPdf extends DocumentoLinea {
     private final String validitaStagionale;
 
     public TabellaOrariPdf(String nome, String descrizione, String pathRelativo,
-                           long dimensioneBytes, String codiceLinea,
-                           IDocumentazioneLineaRepository repository,
+                           byte[] contenuto, String codiceLinea,
                            int numeroPagine, String validitaStagionale) {
-        super(nome, descrizione, pathRelativo, dimensioneBytes, codiceLinea,
-                TipoDocumentoLinea.TABELLA_ORARI_PDF, repository);
+        super(nome, descrizione, pathRelativo, contenuto, codiceLinea, TipoDocumentoLinea.TABELLA_ORARI_PDF);
         this.numeroPagine = Math.max(1, numeroPagine);
         this.validitaStagionale = validitaStagionale != null ? validitaStagionale : "ANNUALE";
     }
@@ -40,18 +35,6 @@ public class TabellaOrariPdf extends DocumentoLinea {
         extra.put("validitaStagionale", validitaStagionale);
         String testo = "Quadro Orario PDF (" + numeroPagine + " pag., validità: " + validitaStagionale + ") - " + nome;
         return new AnteprimaDocumento(id, nome, descrizione, tipo, getMimeType(), testo, dimensioneBytes, extra);
-    }
-
-    @Override
-    public byte[] scarica() {
-        if (repository == null) {
-            return new byte[0];
-        }
-        try {
-            return repository.leggiFile(pathRelativo);
-        } catch (IOException e) {
-            throw new RuntimeException("Impossibile scaricare la tabella orari PDF: " + e.getMessage(), e);
-        }
     }
 
     @Override

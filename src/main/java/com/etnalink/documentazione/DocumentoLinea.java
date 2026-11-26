@@ -1,17 +1,16 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
 import com.etnalink.generator.ClockProvider;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 /**
  * Superclasse astratta per tutti i documenti informativi di linea (Pattern GoF Composite - Foglia).
- * Fornisce il contratto polimorfico (GRASP Polymorphism) per la generazione dell'anteprima
- * e il recupero del contenuto binario.
+ * Fornisce il contratto polimorfico (GRASP Polymorphism) per l'anteprima e il recupero del contenuto.
  */
 public abstract class DocumentoLinea implements ElementoDocumentazione {
 
@@ -23,20 +22,19 @@ public abstract class DocumentoLinea implements ElementoDocumentazione {
     protected long dimensioneBytes;
     protected String codiceLinea;
     protected TipoDocumentoLinea tipo;
-    protected transient IDocumentazioneLineaRepository repository;
+    protected byte[] contenuto;
 
     public DocumentoLinea(String nome, String descrizione, String pathRelativo,
-                          long dimensioneBytes, String codiceLinea,
-                          TipoDocumentoLinea tipo, IDocumentazioneLineaRepository repository) {
+                          byte[] contenuto, String codiceLinea, TipoDocumentoLinea tipo) {
         this.id = UUID.randomUUID().toString();
         this.nome = nome;
         this.descrizione = descrizione != null ? descrizione : "";
         this.pathRelativo = pathRelativo;
-        this.dimensioneBytes = dimensioneBytes;
+        this.contenuto = contenuto != null ? Arrays.copyOf(contenuto, contenuto.length) : new byte[0];
+        this.dimensioneBytes = this.contenuto.length;
         this.codiceLinea = codiceLinea;
         this.tipo = tipo;
         this.dataCreazione = ClockProvider.getInstance().now();
-        this.repository = repository;
     }
 
     @Override
@@ -101,14 +99,6 @@ public abstract class DocumentoLinea implements ElementoDocumentazione {
         return tipo;
     }
 
-    public IDocumentazioneLineaRepository getRepository() {
-        return repository;
-    }
-
-    public void setRepository(IDocumentazioneLineaRepository repository) {
-        this.repository = repository;
-    }
-
     @Override
     public List<ElementoDocumentazione> elenca() {
         return Collections.emptyList();
@@ -121,7 +111,9 @@ public abstract class DocumentoLinea implements ElementoDocumentazione {
 
     public abstract AnteprimaDocumento anteprima();
 
-    public abstract byte[] scarica();
+    public byte[] scarica() {
+        return Arrays.copyOf(contenuto, contenuto.length);
+    }
 
     public abstract String getMimeType();
 }

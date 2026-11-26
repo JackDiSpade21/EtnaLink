@@ -1,7 +1,5 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
-
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,11 +12,10 @@ public class LinkInformativo extends DocumentoLinea {
 
     private final String urlDestinazione;
 
-    public LinkInformativo(String nome, String descrizione, String urlDestinazione,
-                           String codiceLinea, IDocumentazioneLineaRepository repository) {
+    public LinkInformativo(String nome, String descrizione, String urlDestinazione, String codiceLinea) {
         super(nome, descrizione, urlDestinazione,
-                urlDestinazione != null ? urlDestinazione.getBytes(StandardCharsets.UTF_8).length : 0,
-                codiceLinea, TipoDocumentoLinea.LINK_INFORMATIVO, repository);
+                urlDestinazione != null ? urlDestinazione.getBytes(StandardCharsets.UTF_8) : new byte[0],
+                codiceLinea, TipoDocumentoLinea.LINK_INFORMATIVO);
         this.urlDestinazione = urlDestinazione != null ? urlDestinazione : "";
     }
 
@@ -32,11 +29,6 @@ public class LinkInformativo extends DocumentoLinea {
         extra.put("urlDestinazione", urlDestinazione);
         String testo = "Collegamento esterno: " + urlDestinazione;
         return new AnteprimaDocumento(id, nome, descrizione, tipo, getMimeType(), testo, dimensioneBytes, extra);
-    }
-
-    @Override
-    public byte[] scarica() {
-        return urlDestinazione.getBytes(StandardCharsets.UTF_8);
     }
 
     @Override

@@ -1,27 +1,18 @@
 package com.etnalink.documentazione;
 
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
-import com.etnalink.documentazione.repository.IDocumentazioneLineaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CompositeCartellaDocumentazioneTest {
 
-    @TempDir
-    Path tempDir;
-
-    private IDocumentazioneLineaRepository repository;
     private CartellaDocumentazione radice;
 
     @BeforeEach
     void setUp() {
-        repository = new FileSystemDocumentazioneLineaRepository(tempDir);
         radice = new CartellaDocumentazione("ROOT_LIN01", "LIN-01", "Radice Linea 01", "LIN-01", "LIN-01");
     }
 
@@ -35,11 +26,11 @@ class CompositeCartellaDocumentazioneTest {
 
         DocumentoLinea docOrario = subOrari.creaDocumento(
                 "Orario_Etna_Sud.pdf", "Quadro orario ufficiale",
-                TipoDocumentoLinea.TABELLA_ORARI_PDF, bytesPdf, repository
+                TipoDocumentoLinea.TABELLA_ORARI_PDF, bytesPdf
         );
         DocumentoLinea docMappa = subMappe.creaDocumento(
                 "Mappa_Rifugio_Sapienza.png", "Tracciato montano",
-                TipoDocumentoLinea.MAPPA_PERCORSO, bytesMappa, repository
+                TipoDocumentoLinea.MAPPA_PERCORSO, bytesMappa
         );
 
         assertEquals(4000L, radice.getDimensioneBytes());
@@ -56,7 +47,7 @@ class CompositeCartellaDocumentazioneTest {
         CartellaDocumentazione sub = radice.creaSubCartella("Regolamenti", "Norme di bordo");
         sub.creaDocumento(
                 "Regolamento.pdf", "Regolamento generale",
-                TipoDocumentoLinea.REGOLAMENTO_BORDO, "Testo".getBytes(StandardCharsets.UTF_8), repository
+                TipoDocumentoLinea.REGOLAMENTO_BORDO, "Testo".getBytes(StandardCharsets.UTF_8)
         );
 
         AnteprimaDocumento anteprima = radice.visualizza();
@@ -71,7 +62,7 @@ class CompositeCartellaDocumentazioneTest {
         CartellaDocumentazione sub = radice.creaSubCartella("Avvisi", "Comunicazioni");
         DocumentoLinea doc = sub.creaDocumento(
                 "Nota.txt", "Avviso",
-                TipoDocumentoLinea.AVVISO_TESTUALE, "Contenuto avviso".getBytes(StandardCharsets.UTF_8), repository
+                TipoDocumentoLinea.AVVISO_TESTUALE, "Contenuto avviso".getBytes(StandardCharsets.UTF_8)
         );
 
         assertTrue(radice.getDimensioneBytes() > 0L);
