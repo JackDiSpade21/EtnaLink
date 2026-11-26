@@ -20,7 +20,7 @@ class StatoRichiestaOnDemandTest {
                 "BNCLCU95A01C351K", LocalDate.of(1995, 5, 10));
         Linea l = new Linea("LIN-01", "Catania - Etna Sud", "EXTRAURBANA", "ATTIVA");
         Tratta t = new Tratta("Catania", "Nicolosi", 18.0, 0.15);
-        Autista aut = new Autista("Giuseppe", "Verdi", "VRDGPP75C12C351Y", 1850.0);
+        Autista aut = new Autista("Giuseppe", "Verdi", "autista@etnalink.it", "Aut2026!", "VRDGPP75C12C351Y", 1850.0);
 
         richiesta = new RichiestaOnDemand(
                 "OND-0001", v, l, List.of(t), "VIP", 15,

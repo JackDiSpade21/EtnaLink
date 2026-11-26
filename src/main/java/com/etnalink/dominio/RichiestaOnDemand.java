@@ -88,6 +88,12 @@ public class RichiestaOnDemand {
         return viaggiatoreRichiedente;
     }
 
+    public void notificaRichiedente(Notifica notifica) {
+        if (viaggiatoreRichiedente != null && notifica != null) {
+            viaggiatoreRichiedente.riceviNotifica(notifica);
+        }
+    }
+
     public void setViaggiatoreRichiedente(Viaggiatore viaggiatoreRichiedente) {
         this.viaggiatoreRichiedente = viaggiatoreRichiedente;
     }

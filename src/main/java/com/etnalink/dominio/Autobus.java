@@ -26,6 +26,16 @@ public class Autobus {
         }
     }
 
+    /**
+     * Information Expert: Conta i posti configurati sull'autobus per la tipologia indicata (SEMPLICE o PREMIUM).
+     */
+    public long contaPostiPerTipologia(String tipologiaPosto) {
+        if (tipologiaPosto == null) return 0;
+        return mappaPosti.stream()
+                .filter(p -> p != null && tipologiaPosto.equalsIgnoreCase(p.getTipologia()))
+                .count();
+    }
+
     public String getTarga() {
         return targa;
     }

@@ -23,10 +23,10 @@ public class RichiestaOnDemandController {
 
     public static final int SOGLIA_MINIMA_PARTECIPANTI = 10;
 
-    private final EtnaLink etnaLink;
+    private final CatalogoAziendale catalogo;
 
-    public RichiestaOnDemandController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
+    public RichiestaOnDemandController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     public RichiestaOnDemand creaRichiestaOnDemand(Viaggiatore viaggiatore, String codiceLinea,
@@ -36,8 +36,8 @@ public class RichiestaOnDemandController {
         if (viaggiatore == null) {
             throw new IllegalArgumentException("Il viaggiatore richiedente è obbligatorio.");
         }
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
-        if (linea == null || !"ATTIVA".equalsIgnoreCase(linea.getStato())) {
+        Linea linea = catalogo.trovaLinea(codiceLinea);
+        if (linea == null || !linea.isAttiva()) {
             throw new IllegalStateException("La linea di riferimento non esiste o non è in stato ATTIVA.");
         }
         if (tratteScelte == null || tratteScelte.isEmpty()) {
@@ -59,7 +59,6 @@ public class RichiestaOnDemandController {
             throw new IllegalArgumentException("La data/ora di arrivo deve essere successiva alla partenza.");
         }
 
-        // Ricerca di almeno un autista disponibile in straordinario e libero da sovrapposizioni (RD7)
         Autista autistaIdoneo = trovaAutistaDisponibileInStraordinario(dataOraPartenza, dataOraArrivo);
         if (autistaIdoneo == null) {
             throw new IllegalStateException("Nessun autista disponibile in fascia di straordinario per l'intervallo richiesto (RD7).");
@@ -71,7 +70,6 @@ public class RichiestaOnDemandController {
                 numeroPartecipanti, dataOraPartenza, dataOraArrivo, autistaIdoneo
         );
 
-        // Selezione dinamica della politica di approvazione tramite Strategy Pattern (RD7)
         boolean tratteOrdinarie = linea.comprendeTutteLeTratte(tratteScelte);
         boolean mezzoStandard = "STANDARD".equalsIgnoreCase(tipologiaMezzo.trim());
 
@@ -83,7 +81,7 @@ public class RichiestaOnDemandController {
         }
         politica.applicaPolitica(richiesta);
 
-        etnaLink.addRichiestaOnDemand(richiesta);
+        catalogo.addRichiestaOnDemand(richiesta);
 
         if ("APPROVATA".equalsIgnoreCase(richiesta.getStato())) {
             generaCorsaOnDemandDaRichiesta(richiesta);
@@ -98,7 +96,7 @@ public class RichiestaOnDemandController {
     }
 
     public RichiestaOnDemand approvaRichiestaOnDemand(String codiceRichiesta) {
-        RichiestaOnDemand richiesta = etnaLink.trovaRichiestaOnDemand(codiceRichiesta);
+        RichiestaOnDemand richiesta = catalogo.trovaRichiestaOnDemand(codiceRichiesta);
         if (richiesta == null) {
             throw new IllegalArgumentException("Richiesta on-demand " + codiceRichiesta + " non trovata.");
         }
@@ -106,37 +104,33 @@ public class RichiestaOnDemandController {
         richiesta.approva();
         generaCorsaOnDemandDaRichiesta(richiesta);
 
-        if (richiesta.getViaggiatoreRichiedente() != null) {
-            richiesta.getViaggiatoreRichiedente().riceviNotifica(new Notifica(
-                    "ON_DEMAND_APPROVATA",
-                    "La richiesta on-demand " + richiesta.getCodice() + " è stata approvata dall'amministratore.",
-                    ClockProvider.getInstance().now()
-            ));
-        }
+        richiesta.notificaRichiedente(new Notifica(
+                "ON_DEMAND_APPROVATA",
+                "La richiesta on-demand " + richiesta.getCodice() + " è stata approvata dall'amministratore.",
+                ClockProvider.getInstance().now()
+        ));
         return richiesta;
     }
 
     public RichiestaOnDemand rifiutaRichiestaOnDemand(String codiceRichiesta, String motivazione) {
-        RichiestaOnDemand richiesta = etnaLink.trovaRichiestaOnDemand(codiceRichiesta);
+        RichiestaOnDemand richiesta = catalogo.trovaRichiestaOnDemand(codiceRichiesta);
         if (richiesta == null) {
             throw new IllegalArgumentException("Richiesta on-demand " + codiceRichiesta + " non trovata.");
         }
 
         richiesta.rifiuta(motivazione);
 
-        if (richiesta.getViaggiatoreRichiedente() != null) {
-            richiesta.getViaggiatoreRichiedente().riceviNotifica(new Notifica(
-                    "ON_DEMAND_RIFIUTATA",
-                    "La richiesta on-demand " + richiesta.getCodice() + " è stata rifiutata: " + richiesta.getMotivazioneRifiuto(),
-                    ClockProvider.getInstance().now()
-            ));
-        }
+        richiesta.notificaRichiedente(new Notifica(
+                "ON_DEMAND_RIFIUTATA",
+                "La richiesta on-demand " + richiesta.getCodice() + " è stata rifiutata: " + richiesta.getMotivazioneRifiuto(),
+                ClockProvider.getInstance().now()
+        ));
         return richiesta;
     }
 
     public List<RichiestaOnDemand> getRichiesteInAttesa() {
         List<RichiestaOnDemand> res = new ArrayList<>();
-        for (RichiestaOnDemand r : etnaLink.getRichiesteOnDemand()) {
+        for (RichiestaOnDemand r : catalogo.getRichiesteOnDemand()) {
             if ("IN_ATTESA".equalsIgnoreCase(r.getStato())) {
                 res.add(r);
             }
@@ -147,7 +141,7 @@ public class RichiestaOnDemandController {
     public List<RichiestaOnDemand> getRichiestePerViaggiatore(Viaggiatore viaggiatore) {
         List<RichiestaOnDemand> res = new ArrayList<>();
         if (viaggiatore == null) return res;
-        for (RichiestaOnDemand r : etnaLink.getRichiesteOnDemand()) {
+        for (RichiestaOnDemand r : catalogo.getRichiesteOnDemand()) {
             if (viaggiatore.equals(r.getViaggiatoreRichiedente())) {
                 res.add(r);
             }
@@ -156,16 +150,15 @@ public class RichiestaOnDemandController {
     }
 
     private Autista trovaAutistaDisponibileInStraordinario(LocalDateTime partenza, LocalDateTime arrivo) {
-        GestioneCorseController corseCtrl = etnaLink.getGestioneCorseController();
-        for (Autista aut : etnaLink.getAutisti()) {
+        for (Autista aut : catalogo.getAutisti()) {
             if (!aut.isDisponibileInFascia(partenza, arrivo, "STRAORDINARIO")) {
                 continue;
             }
-            if (!corseCtrl.verificaDisponibilitaAutista(aut, partenza, arrivo, null)) {
+            if (!catalogo.isAutistaDisponibileSuCorse(aut, partenza, arrivo, null)) {
                 continue;
             }
             boolean giaImpegnatoOnDemand = false;
-            for (RichiestaOnDemand r : etnaLink.getRichiesteOnDemand()) {
+            for (RichiestaOnDemand r : catalogo.getRichiesteOnDemand()) {
                 if ("RIFIUTATA".equalsIgnoreCase(r.getStato())) {
                     continue;
                 }
@@ -187,16 +180,16 @@ public class RichiestaOnDemandController {
 
     private void generaCorsaOnDemandDaRichiesta(RichiestaOnDemand richiesta) {
         Autobus busScelto = null;
-        for (Autobus b : etnaLink.getAutobus()) {
+        for (Autobus b : catalogo.getAutobus()) {
             if (b.getTipologia().equalsIgnoreCase(richiesta.getTipologiaMezzo())
-                    && etnaLink.getGestioneCorseController().verificaDisponibilitaAutobus(
+                    && catalogo.isAutobusDisponibileSuCorse(
                     b, richiesta.getDataOraPartenza(), richiesta.getDataOraArrivo(), null)) {
                 busScelto = b;
                 break;
             }
         }
-        if (busScelto == null && !etnaLink.getAutobus().isEmpty()) {
-            busScelto = etnaLink.getAutobus().get(0);
+        if (busScelto == null) {
+            busScelto = catalogo.getPrimoAutobusDisponibile();
         }
 
         String codiceCorsa = CodiceCorsaGenerator.getInstance().generateCodice();
@@ -210,9 +203,10 @@ public class RichiestaOnDemandController {
         if (busScelto != null) {
             corsaExtra.clonaMappaPosti(busScelto);
         }
-        if (richiesta.getLineaRiferimento() != null) {
-            richiesta.getLineaRiferimento().aggiungiCorsa(corsaExtra);
+        Linea lineaRif = richiesta.getLineaRiferimento();
+        if (lineaRif != null) {
+            lineaRif.aggiungiCorsa(corsaExtra);
         }
-        etnaLink.addCorsa(corsaExtra);
+        catalogo.addCorsa(corsaExtra);
     }
 }

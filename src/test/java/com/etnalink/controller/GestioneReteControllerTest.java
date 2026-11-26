@@ -64,4 +64,16 @@ class GestioneReteControllerTest {
         assertThrows(IllegalStateException.class,
                 () -> reteController.attivaLinea("LIN-03"));
     }
+
+    @Test
+    void testRiutilizzoTrattaEsistenteSuPiuLineeInBozza() {
+        // LIN-03 è in BOZZA: può riutilizzare la tratta Catania -> Nicolosi già presente in LIN-01
+        Tratta condivisa = reteController.associaTrattaEsistenteALinea("LIN-03", "Catania", "Nicolosi");
+        Linea lin1 = etnaLink.trovaLinea("LIN-01");
+        Linea lin3 = etnaLink.trovaLinea("LIN-03");
+
+        assertNotNull(condivisa);
+        assertSame(lin1.trovaTratta("Catania", "Nicolosi"), condivisa);
+        assertTrue(lin3.getTratte().contains(condivisa));
+    }
 }

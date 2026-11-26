@@ -1,6 +1,7 @@
 package com.etnalink.controller;
 
 import com.etnalink.builder.ViaggiatoreBuilder;
+import com.etnalink.dominio.CatalogoAziendale;
 import com.etnalink.dominio.Viaggiatore;
 
 import java.time.LocalDate;
@@ -11,19 +12,19 @@ import java.util.List;
  */
 public class RegistrazioneController {
 
-    private final EtnaLink etnaLink;
+    private final CatalogoAziendale catalogo;
 
-    public RegistrazioneController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
+    public RegistrazioneController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     public Viaggiatore registraViaggiatore(String nome, String cognome, String email,
                                           String password, String codiceFiscale,
                                           LocalDate dataNascita, List<String> agevolazioniRichieste) {
-        if (etnaLink.esisteEmail(email)) {
+        if (catalogo.esisteEmail(email)) {
             throw new IllegalArgumentException("Registrazione fallita: indirizzo email già presente nel sistema.");
         }
-        if (etnaLink.esisteCodiceFiscale(codiceFiscale)) {
+        if (catalogo.esisteCodiceFiscale(codiceFiscale)) {
             throw new IllegalArgumentException("Registrazione fallita: codice fiscale già presente nel sistema.");
         }
 
@@ -37,7 +38,7 @@ public class RegistrazioneController {
                 .setAgevolazioniRichieste(agevolazioniRichieste)
                 .build();
 
-        etnaLink.addViaggiatore(viaggiatore);
+        catalogo.addViaggiatore(viaggiatore);
         return viaggiatore;
     }
 }
