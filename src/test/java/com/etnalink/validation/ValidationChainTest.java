@@ -31,7 +31,7 @@ class ValidationChainTest {
         bus.aggiungiPosto(new Posto(1, "SEMPLICE", "FINESTRINO"));
         bus.aggiungiPosto(new Posto(2, "SEMPLICE", "STANDARD"));
 
-        Autista autista = new Autista("Giuseppe", "Verdi", "VRDGPP75C12C351Y", 1800.0);
+        Autista autista = new Autista("Giuseppe", "Verdi", "autista@etnalink.it", "Aut2026!", "VRDGPP75C12C351Y", 1800.0);
 
         corsa = new Corsa("CRS-0001", "DI_LINEA", "GIORNALIERA",
                 LocalDateTime.of(2026, 6, 1, 10, 0),

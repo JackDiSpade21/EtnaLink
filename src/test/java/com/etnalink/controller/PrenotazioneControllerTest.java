@@ -61,7 +61,7 @@ class PrenotazioneControllerTest {
         assertTrue(p.getImportoPagato() > 0);
         assertFalse(corsa.isPostoLibero(1));
         assertEquals(3, corsa.getPostiDisponibili().size());
-        assertTrue(corsa.getObservers().contains(viaggiatore));
+        assertTrue(corsa.getOsservatori().contains(viaggiatore));
     }
 
     @Test

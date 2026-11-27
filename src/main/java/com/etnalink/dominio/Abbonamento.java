@@ -46,6 +46,24 @@ public class Abbonamento {
         this.dataScadenza = politica != null ? politica.calcolaScadenza(base) : base.plusMonths(1);
     }
 
+    public boolean haCodiceLinea(String codiceLinea) {
+        return linea != null && codiceLinea != null
+                && linea.getCodice() != null
+                && linea.getCodice().equalsIgnoreCase(codiceLinea.trim());
+    }
+
+    public String getCodiceLinea() {
+        return linea != null ? linea.getCodice() : null;
+    }
+
+    public boolean isLineaAttiva() {
+        return linea != null && linea.isAttiva();
+    }
+
+    public boolean includePostiPremium() {
+        return politica != null && politica.isIncludePostiPremium();
+    }
+
     public String getCodice() {
         return codice;
     }

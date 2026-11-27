@@ -3,12 +3,12 @@ package com.etnalink.controller;
 import com.etnalink.dominio.*;
 import com.etnalink.generator.ClockProvider;
 import com.etnalink.generator.CodicePrenotazioneGenerator;
-import com.etnalink.strategy.CalcoloPrezzoBigliettoStandardStrategy;
-import com.etnalink.strategy.ICalcoloPrezzoBigliettoStrategy;
 import com.etnalink.validation.PrenotazioneContext;
 import com.etnalink.validation.ValidationChainBuilder;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,66 +17,105 @@ import java.util.List;
  */
 public class PrenotazioneController {
 
-    private final EtnaLink etnaLink;
-    private ICalcoloPrezzoBigliettoStrategy calcoloPrezzoStrategy;
+    private final CatalogoAziendale catalogo;
 
-    public PrenotazioneController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
-        this.calcoloPrezzoStrategy = new CalcoloPrezzoBigliettoStandardStrategy();
+    public PrenotazioneController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
-    public void setCalcoloPrezzoStrategy(ICalcoloPrezzoBigliettoStrategy calcoloPrezzoStrategy) {
-        this.calcoloPrezzoStrategy = calcoloPrezzoStrategy;
+    /**
+     * Calcola il prezzo del biglietto singolo (RD1, RD2, RD3):
+     * prezzo base tratta + supplementi (bus VIP +20%, fascia serale +15%, posto Premium +25%)
+     * e applicazione della massima riduzione del viaggiatore.
+     */
+    public double calcolaPrezzoBiglietto(Tratta tratta, Corsa corsa, Posto posto,
+                                         Viaggiatore viaggiatore, LocalDate dataRiferimento) {
+        if (tratta == null) {
+            throw new IllegalArgumentException("La tratta non può essere null.");
+        }
+
+        double prezzoBase = tratta.calcolaPrezzoBase();
+        double sommaMaggiorazioni = 0.0;
+
+        if (corsa != null) {
+            if (corsa.isAutobusVip()) {
+                sommaMaggiorazioni += 0.20;
+            }
+            if (corsa.getDataOraPartenza() != null) {
+                LocalTime oraPartenza = corsa.getDataOraPartenza().toLocalTime();
+                if (oraPartenza.isAfter(LocalTime.of(20, 0)) || oraPartenza.isBefore(LocalTime.of(6, 0))) {
+                    sommaMaggiorazioni += 0.15;
+                }
+            }
+        }
+
+        if (posto != null && "PREMIUM".equalsIgnoreCase(posto.getTipologia())) {
+            sommaMaggiorazioni += 0.25;
+        }
+
+        double prezzoMaggiorato = prezzoBase * (1.0 + sommaMaggiorazioni);
+        double sconto = viaggiatore != null ? viaggiatore.getScontoMassimoAgevolazioni(dataRiferimento) : 0.0;
+        double totale = Math.max(0.0, prezzoMaggiorato * (1.0 - sconto));
+        return Math.round(totale * 100.0) / 100.0;
+    }
+
+    /**
+     * Calcola il solo supplemento per posto Premium (+25% sul prezzo base della tratta)
+     * applicato agli abbonati il cui piano non include posti Premium (UC3, RD2, RD3).
+     */
+    public double calcolaSupplementoPostoPremium(Tratta tratta, Viaggiatore viaggiatore, LocalDate dataRiferimento) {
+        if (tratta == null) {
+            throw new IllegalArgumentException("La tratta non può essere null.");
+        }
+        double supplementoLordo = tratta.calcolaPrezzoBase() * 0.25;
+        double sconto = viaggiatore != null ? viaggiatore.getScontoMassimoAgevolazioni(dataRiferimento) : 0.0;
+        double totale = Math.max(0.0, supplementoLordo * (1.0 - sconto));
+        return Math.round(totale * 100.0) / 100.0;
     }
 
     public Prenotazione confermaPrenotazione(Viaggiatore viaggiatore, String codiceCorsa,
                                             String partenza, String destinazione,
                                             int numeroPosto, String modalita, String codiceAbbonamento) {
-        Corsa corsa = etnaLink.trovaCorsa(codiceCorsa);
+        Corsa corsa = catalogo.trovaCorsa(codiceCorsa);
         if (corsa == null) {
             throw new IllegalArgumentException("Corsa non trovata: " + codiceCorsa);
         }
 
-        Tratta tratta = corsa.getLinea().trovaTratta(partenza, destinazione);
+        Tratta tratta = corsa.trovaTratta(partenza, destinazione);
         if (tratta == null) {
             throw new IllegalArgumentException("Tratta " + partenza + " - " + destinazione +
-                    " non servita dalla linea " + corsa.getLinea().getCodice());
+                    " non servita dalla linea " + corsa.getCodiceLinea());
         }
 
         Abbonamento abbonamento = null;
         if ("ABBONAMENTO".equalsIgnoreCase(modalita)) {
-            abbonamento = etnaLink.trovaAbbonamento(codiceAbbonamento);
+            abbonamento = catalogo.trovaAbbonamento(codiceAbbonamento);
         }
 
         LocalDateTime now = ClockProvider.getInstance().now();
         PrenotazioneContext context = new PrenotazioneContext(viaggiatore, corsa, tratta,
                 numeroPosto, modalita, abbonamento, now);
 
-        // Attivazione sequenziale della Catena di Validazione (Chain of Responsibility)
+        // Attivazione sequenziale della Catena di Validazione (Chain of Responsibility - variante validazione)
         ValidationChainBuilder.buildDefaultChain().validate(context);
 
-        // Recupero del posto scelto
         Posto posto = corsa.getPosto(numeroPosto);
         if (posto == null) {
             throw new IllegalStateException("Posto " + numeroPosto + " non disponibile.");
         }
 
-        // Calcolo dell'importo dovuto
         double importo = 0.0;
         if ("BIGLIETTO_SINGOLO".equalsIgnoreCase(modalita) || "BIGLIETTO".equalsIgnoreCase(modalita)) {
-            importo = calcoloPrezzoStrategy.calcolaPrezzo(tratta, corsa, posto, viaggiatore, now.toLocalDate());
+            importo = calcolaPrezzoBiglietto(tratta, corsa, posto, viaggiatore, now.toLocalDate());
         } else if ("ABBONAMENTO".equalsIgnoreCase(modalita)
                 && "PREMIUM".equalsIgnoreCase(posto.getTipologia())
                 && abbonamento != null
-                && abbonamento.getPolitica() != null
-                && !abbonamento.getPolitica().isIncludePostiPremium()) {
-            importo = calcoloPrezzoStrategy.calcolaSupplementoPostoPremium(tratta, viaggiatore, now.toLocalDate());
+                && !abbonamento.includePostiPremium()) {
+            importo = calcolaSupplementoPostoPremium(tratta, viaggiatore, now.toLocalDate());
         }
 
-        // Riserva del posto
         corsa.occupaPosto(numeroPosto);
 
-        // Creazione dell'istanza di Prenotazione
         String codicePrenotazione = CodicePrenotazioneGenerator.getInstance().generateCodice();
         Prenotazione prenotazione = new Prenotazione(codicePrenotazione, modalita.toUpperCase(),
                 importo, now, "VALIDA", viaggiatore, corsa, tratta, posto, abbonamento);
@@ -84,21 +123,21 @@ public class PrenotazioneController {
         corsa.aggiungiPrenotazione(prenotazione);
         if (viaggiatore != null) {
             viaggiatore.aggiungiPrenotazione(prenotazione);
-            corsa.addObserver(viaggiatore); // Il viaggiatore osserva gli aggiornamenti della corsa (RD8)
+            corsa.registraOsservatore(viaggiatore);
         }
-        etnaLink.addPrenotazione(prenotazione);
+        catalogo.addPrenotazione(prenotazione);
 
         return prenotazione;
     }
 
     public boolean annullaPrenotazione(String codicePrenotazione) {
         if (codicePrenotazione == null) return false;
-        Prenotazione prenotazione = etnaLink.getPrenotazioni().stream()
+        Prenotazione prenotazione = catalogo.getPrenotazioni().stream()
                 .filter(p -> p.getCodice().equalsIgnoreCase(codicePrenotazione.trim()))
                 .findFirst()
                 .orElse(null);
 
-        if (prenotazione == null || !"VALIDA".equalsIgnoreCase(prenotazione.getStato())) {
+        if (prenotazione == null || !prenotazione.isValida()) {
             throw new IllegalStateException("Prenotazione non trovata o non annullabile.");
         }
 
@@ -109,8 +148,9 @@ public class PrenotazioneController {
         }
 
         prenotazione.annulla();
-        if (corsa != null && prenotazione.getPosto() != null) {
-            corsa.liberaPosto(prenotazione.getPosto().getNumero());
+        int numPosto = prenotazione.getNumeroPosto();
+        if (corsa != null && numPosto > 0) {
+            corsa.liberaPosto(numPosto);
         }
 
         return true;

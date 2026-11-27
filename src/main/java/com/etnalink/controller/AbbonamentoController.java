@@ -1,14 +1,13 @@
 package com.etnalink.controller;
 
 import com.etnalink.dominio.Abbonamento;
+import com.etnalink.dominio.CatalogoAziendale;
 import com.etnalink.dominio.Linea;
 import com.etnalink.dominio.PoliticaAbbonamento;
 import com.etnalink.dominio.Viaggiatore;
 import com.etnalink.generator.ClockProvider;
 import com.etnalink.generator.CodiceAbbonamentoGenerator;
 import com.etnalink.generator.CodicePoliticaGenerator;
-import com.etnalink.strategy.CalcoloCostoAbbonamentoStandardStrategy;
-import com.etnalink.strategy.ICalcoloCostoAbbonamentoStrategy;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -22,20 +21,32 @@ public class AbbonamentoController {
 
     private static final List<String> DURATE_AMMESSE = Arrays.asList("GIORNALIERO", "SETTIMANALE", "MENSILE");
 
-    private final EtnaLink etnaLink;
-    private ICalcoloCostoAbbonamentoStrategy calcoloCostoStrategy;
+    private final CatalogoAziendale catalogo;
 
-    public AbbonamentoController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
-        this.calcoloCostoStrategy = new CalcoloCostoAbbonamentoStandardStrategy();
-    }
-
-    public void setCalcoloCostoStrategy(ICalcoloCostoAbbonamentoStrategy calcoloCostoStrategy) {
-        this.calcoloCostoStrategy = calcoloCostoStrategy;
+    public AbbonamentoController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     public List<PoliticaAbbonamento> getPoliticheAttive() {
-        return etnaLink.getPoliticheAbbonamento();
+        return catalogo.getPoliticheAbbonamento();
+    }
+
+    public double calcolaCostoAbbonamento(PoliticaAbbonamento politicaAbbonamento, Viaggiatore viaggiatore) {
+        return calcolaCostoAbbonamento(politicaAbbonamento, viaggiatore, ClockProvider.getInstance().today());
+    }
+
+    public double calcolaCostoAbbonamento(PoliticaAbbonamento politicaAbbonamento, Viaggiatore viaggiatore, LocalDate dataRiferimento) {
+        if (politicaAbbonamento == null) {
+            throw new IllegalArgumentException("La politica di abbonamento non può essere null.");
+        }
+        double prezzoBase = politicaAbbonamento.getPrezzoListino();
+        double sconto = 0.0;
+        if (viaggiatore != null) {
+            LocalDate data = dataRiferimento != null ? dataRiferimento : ClockProvider.getInstance().today();
+            sconto = viaggiatore.getScontoMassimoAgevolazioni(data);
+        }
+        double costoFinale = prezzoBase * (1.0 - sconto);
+        return Math.round(costoFinale * 100.0) / 100.0;
     }
 
     public Abbonamento sottoscriviAbbonamento(Viaggiatore viaggiatore, String codicePolitica, String codiceLinea) {
@@ -43,36 +54,34 @@ public class AbbonamentoController {
             throw new IllegalArgumentException("Viaggiatore non valido o non autenticato.");
         }
 
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
-        if (linea == null || !"ATTIVA".equalsIgnoreCase(linea.getStato())) {
+        Linea linea = catalogo.trovaLinea(codiceLinea);
+        if (linea == null || !linea.isAttiva()) {
             throw new IllegalStateException("Sottoscrizione rifiutata: linea non attiva o inesistente (RD6).");
         }
 
         LocalDate oggi = ClockProvider.getInstance().today();
-        if (viaggiatore.getAbbonamentoAttivo() != null &&
-            viaggiatore.getAbbonamentoAttivo().getLinea() != null &&
-            viaggiatore.getAbbonamentoAttivo().getLinea().getCodice().equals(codiceLinea) &&
-            viaggiatore.getAbbonamentoAttivo().isAttivo(oggi)) {
+        if (viaggiatore.haAbbonamentoAttivoSuLinea(codiceLinea, oggi)) {
             throw new IllegalStateException("Sottoscrizione rifiutata: abbonamento già attivo per la linea selezionata.");
         }
 
-        PoliticaAbbonamento politica = etnaLink.trovaPoliticaAbbonamento(codicePolitica);
-        if (politica == null) {
+        PoliticaAbbonamento politicaAbbonamento = catalogo.trovaPoliticaAbbonamento(codicePolitica);
+        if (politicaAbbonamento == null) {
             throw new IllegalArgumentException("Politica di abbonamento non trovata: " + codicePolitica);
         }
-        if (politica.getCodiceLinea() != null && !politica.getCodiceLinea().equalsIgnoreCase(linea.getCodice())) {
+        if (politicaAbbonamento.getCodiceLinea() != null
+                && !politicaAbbonamento.getCodiceLinea().equalsIgnoreCase(linea.getCodice())) {
             throw new IllegalArgumentException("La politica " + codicePolitica + " non è associata alla linea " + codiceLinea + ".");
         }
 
-        double prezzoFinale = calcoloCostoStrategy.calcolaCosto(politica, viaggiatore, linea);
+        double prezzoFinale = calcolaCostoAbbonamento(politicaAbbonamento, viaggiatore, oggi);
         String codice = CodiceAbbonamentoGenerator.getInstance().generateCodice();
 
         LocalDate dataInizio = oggi;
-        LocalDate dataScadenza = politica.calcolaScadenza(dataInizio);
+        LocalDate dataScadenza = politicaAbbonamento.calcolaScadenza(dataInizio);
 
-        Abbonamento abbonamento = new Abbonamento(codice, dataInizio, dataScadenza, prezzoFinale, politica, linea);
+        Abbonamento abbonamento = new Abbonamento(codice, dataInizio, dataScadenza, prezzoFinale, politicaAbbonamento, linea);
         viaggiatore.setAbbonamentoAttivo(abbonamento);
-        etnaLink.addAbbonamento(abbonamento);
+        catalogo.addAbbonamento(abbonamento);
         return abbonamento;
     }
 
@@ -82,20 +91,20 @@ public class AbbonamentoController {
             throw new IllegalArgumentException("Abbonamento non trovato: " + codiceAbbonamento);
         }
 
-        if (abbonamento.getLinea() == null || !"ATTIVA".equalsIgnoreCase(abbonamento.getLinea().getStato())) {
+        if (!abbonamento.isLineaAttiva()) {
             throw new IllegalStateException("Rinnovo rifiutato: la linea associata non è più attiva (RD6).");
         }
 
         LocalDate oggi = ClockProvider.getInstance().today();
         Viaggiatore titolare = trovaTitolareAbbonamento(abbonamento);
-        double quotaRinnovo = calcoloCostoStrategy.calcolaCosto(abbonamento.getPolitica(), titolare, abbonamento.getLinea());
+        double quotaRinnovo = calcolaCostoAbbonamento(abbonamento.getPolitica(), titolare, oggi);
         abbonamento.rinnova(oggi);
         abbonamento.setPrezzoPagato(quotaRinnovo);
         return abbonamento;
     }
 
     private Viaggiatore trovaTitolareAbbonamento(Abbonamento abbonamento) {
-        for (Viaggiatore v : etnaLink.getViaggiatori()) {
+        for (Viaggiatore v : catalogo.getViaggiatori()) {
             if (abbonamento.equals(v.getAbbonamentoAttivo())) {
                 return v;
             }
@@ -104,62 +113,58 @@ public class AbbonamentoController {
     }
 
     public Abbonamento trovaAbbonamento(String codiceAbbonamento) {
-        if (codiceAbbonamento == null) return null;
-        return etnaLink.getAbbonamenti().stream()
-                .filter(a -> a.getCodice().equalsIgnoreCase(codiceAbbonamento.trim()))
-                .findFirst()
-                .orElse(null);
+        return catalogo.trovaAbbonamento(codiceAbbonamento);
     }
 
     public PoliticaAbbonamento creaPoliticaAbbonamento(String codiceLinea, String durata,
                                                        double prezzoListino, boolean includePostiPremium,
                                                        int maxCorseGiornaliere, int minutiAttesa) {
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
         validaParametriPolitica(durata, prezzoListino, maxCorseGiornaliere, minutiAttesa);
 
         String codicePolitica = CodicePoliticaGenerator.getInstance().generateCodice();
-        PoliticaAbbonamento politica = new PoliticaAbbonamento(codicePolitica, linea.getCodice(),
+        PoliticaAbbonamento politicaAbbonamento = new PoliticaAbbonamento(codicePolitica, linea.getCodice(),
                 durata.trim().toUpperCase(), prezzoListino, includePostiPremium,
                 maxCorseGiornaliere, minutiAttesa);
-        etnaLink.addPoliticaAbbonamento(politica);
-        return politica;
+        catalogo.addPoliticaAbbonamento(politicaAbbonamento);
+        return politicaAbbonamento;
     }
 
     public PoliticaAbbonamento modificaPoliticaAbbonamento(String codicePolitica, String nuovaDurata,
                                                            double nuovoPrezzoListino, boolean includePostiPremium,
                                                            int maxCorseGiornaliere, int minutiAttesa) {
-        PoliticaAbbonamento politica = etnaLink.trovaPoliticaAbbonamento(codicePolitica);
-        if (politica == null) {
+        PoliticaAbbonamento politicaAbbonamento = catalogo.trovaPoliticaAbbonamento(codicePolitica);
+        if (politicaAbbonamento == null) {
             throw new IllegalArgumentException("Politica di abbonamento non trovata: " + codicePolitica);
         }
         validaParametriPolitica(nuovaDurata, nuovoPrezzoListino, maxCorseGiornaliere, minutiAttesa);
 
-        politica.setDurata(nuovaDurata.trim().toUpperCase());
-        politica.setPrezzoListino(nuovoPrezzoListino);
-        politica.setIncludePostiPremium(includePostiPremium);
-        politica.setMaxCorseGiornaliere(maxCorseGiornaliere);
-        politica.setMinutiAttesa(minutiAttesa);
-        return politica;
+        politicaAbbonamento.setDurata(nuovaDurata.trim().toUpperCase());
+        politicaAbbonamento.setPrezzoListino(nuovoPrezzoListino);
+        politicaAbbonamento.setIncludePostiPremium(includePostiPremium);
+        politicaAbbonamento.setMaxCorseGiornaliere(maxCorseGiornaliere);
+        politicaAbbonamento.setMinutiAttesa(minutiAttesa);
+        return politicaAbbonamento;
     }
 
     public boolean eliminaPoliticaAbbonamento(String codicePolitica) {
-        PoliticaAbbonamento politica = etnaLink.trovaPoliticaAbbonamento(codicePolitica);
-        if (politica == null) {
+        PoliticaAbbonamento politicaAbbonamento = catalogo.trovaPoliticaAbbonamento(codicePolitica);
+        if (politicaAbbonamento == null) {
             throw new IllegalArgumentException("Politica di abbonamento non trovata: " + codicePolitica);
         }
 
         LocalDate oggi = ClockProvider.getInstance().today();
-        boolean haAbbonamentiAttivi = etnaLink.getAbbonamenti().stream()
-                .anyMatch(a -> politica.equals(a.getPolitica()) && a.isAttivo(oggi));
+        boolean haAbbonamentiAttivi = catalogo.getAbbonamenti().stream()
+                .anyMatch(a -> politicaAbbonamento.equals(a.getPolitica()) && a.isAttivo(oggi));
         if (haAbbonamentiAttivi) {
             throw new IllegalStateException("Impossibile eliminare la politica " + codicePolitica +
                     ": esistono abbonamenti attualmente attivi sottoscritti con tale formula.");
         }
 
-        return etnaLink.rimuoviPoliticaAbbonamento(politica);
+        return catalogo.rimuoviPoliticaAbbonamento(politicaAbbonamento);
     }
 
     private void validaParametriPolitica(String durata, double prezzoListino,

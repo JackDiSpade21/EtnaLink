@@ -40,8 +40,7 @@ public class ValiditaAbbonamentoValidator extends AbstractPrenotazioneValidator 
             }
 
             Corsa corsa = ctx.getCorsa();
-            if (corsa == null || corsa.getLinea() == null ||
-                !corsa.getLinea().getCodice().equals(abbonamento.getLinea().getCodice())) {
+            if (corsa == null || !corsa.haCodiceLinea(abbonamento.getCodiceLinea())) {
                 throw new IllegalStateException("L'abbonamento non copre la linea associata alla corsa selezionata.");
             }
 
@@ -52,8 +51,8 @@ public class ValiditaAbbonamentoValidator extends AbstractPrenotazioneValidator 
             if (pol != null && pol.getMaxCorseGiornaliere() > 0 && viaggiatore != null) {
                 long conteggioGiorno = viaggiatore.getPrenotazioni().stream()
                         .filter(p -> "VALIDA".equalsIgnoreCase(p.getStato()) &&
-                                     p.getCorsa() != null &&
-                                     p.getCorsa().getDataOraPartenza().toLocalDate().equals(corsa.getDataOraPartenza().toLocalDate()))
+                                     p.getDataOraPartenzaCorsa() != null &&
+                                     p.getDataOraPartenzaCorsa().toLocalDate().equals(corsa.getDataOraPartenza().toLocalDate()))
                         .count();
                 if (conteggioGiorno >= pol.getMaxCorseGiornaliere()) {
                     throw new IllegalStateException("Raggiunto il limite massimo di corse giornaliere (" +
@@ -61,12 +60,12 @@ public class ValiditaAbbonamentoValidator extends AbstractPrenotazioneValidator 
                 }
             }
 
-            // Verifica intervallo minimo di attesa (cooldown) tra corse successive (R4)
+            // Verifica intervallo minimo di attesa (cooldown) tra corse successive (RD4)
             if (pol != null && pol.getMinutiAttesa() > 0 && viaggiatore != null) {
                 LocalDateTime partenzaRichiesta = corsa.getDataOraPartenza();
                 for (Prenotazione p : viaggiatore.getPrenotazioni()) {
-                    if ("VALIDA".equalsIgnoreCase(p.getStato()) && p.getCorsa() != null) {
-                        LocalDateTime altraPartenza = p.getCorsa().getDataOraPartenza();
+                    LocalDateTime altraPartenza = p.getDataOraPartenzaCorsa();
+                    if ("VALIDA".equalsIgnoreCase(p.getStato()) && altraPartenza != null) {
                         long diffMinuti = Math.abs(Duration.between(altraPartenza, partenzaRichiesta).toMinutes());
                         if (diffMinuti < pol.getMinutiAttesa()) {
                             throw new IllegalStateException("Intervallo minimo di attesa (" + pol.getMinutiAttesa() +

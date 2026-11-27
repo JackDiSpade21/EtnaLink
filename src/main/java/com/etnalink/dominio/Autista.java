@@ -5,23 +5,20 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Conducente dipendente dell'azienda abilitato alla guida dei mezzi.
+ * Specializza Utente ereditando credenziali di accesso
+ * e dati anagrafici comuni a tutti gli attori autenticati del sistema.
  */
-public class Autista {
+public class Autista extends Utente {
 
-    private String nome;
-    private String cognome;
-    private String codiceFiscale;
     private double stipendioFisso;
     private List<FasciaDisponibilita> fasceDisponibilita = new ArrayList<>();
 
-    public Autista(String nome, String cognome, String codiceFiscale, double stipendioFisso) {
-        this.nome = nome;
-        this.cognome = cognome;
-        this.codiceFiscale = codiceFiscale;
+    public Autista(String nome, String cognome, String email, String password,
+                   String codiceFiscale, double stipendioFisso) {
+        super(nome, cognome, email, password, codiceFiscale);
         this.stipendioFisso = stipendioFisso;
     }
 
@@ -83,28 +80,15 @@ public class Autista {
         return false;
     }
 
-    public String getNome() {
-        return nome;
+    public boolean haTurnoOrdinario(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        if (data == null || oraInizio == null || oraFine == null) {
+            return false;
+        }
+        return fasceDisponibilita.contains(new FasciaDisponibilita(data, oraInizio, oraFine, "TURNO_ORDINARIO"));
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getCognome() {
-        return cognome;
-    }
-
-    public void setCognome(String cognome) {
-        this.cognome = cognome;
-    }
-
-    public String getCodiceFiscale() {
-        return codiceFiscale;
-    }
-
-    public void setCodiceFiscale(String codiceFiscale) {
-        this.codiceFiscale = codiceFiscale;
+    public int getNumeroFasceDisponibilita() {
+        return fasceDisponibilita.size();
     }
 
     public double getStipendioFisso() {
@@ -121,18 +105,5 @@ public class Autista {
 
     public void setFasceDisponibilita(List<FasciaDisponibilita> fasceDisponibilita) {
         this.fasceDisponibilita = fasceDisponibilita;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Autista)) return false;
-        Autista autista = (Autista) o;
-        return Objects.equals(codiceFiscale, autista.codiceFiscale);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(codiceFiscale);
     }
 }

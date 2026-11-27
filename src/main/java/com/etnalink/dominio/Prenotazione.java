@@ -35,7 +35,8 @@ public class Prenotazione {
         this.modalita = modalita;
         this.importoPagato = importoPagato;
         this.dataOraEmissione = dataOraEmissione;
-        setStato(stato);
+        this.statoObj = resolveState(stato);
+        this.stato = this.statoObj.getNomeStato();
         this.viaggiatore = viaggiatore;
         this.corsa = corsa;
         this.tratta = tratta;
@@ -121,9 +122,50 @@ public class Prenotazione {
         return stato;
     }
 
-    public void setStato(String stato) {
-        this.statoObj = resolveState(stato);
-        this.stato = this.statoObj.getNomeStato();
+    public boolean isValida() {
+        return "VALIDA".equalsIgnoreCase(stato);
+    }
+
+    public boolean isAttiva() {
+        return "VALIDA".equalsIgnoreCase(stato) || "CONVALIDATA".equalsIgnoreCase(stato);
+    }
+
+    public boolean isAnnullata() {
+        return "ANNULLATA".equalsIgnoreCase(stato);
+    }
+
+    public double getPrezzoBaseTratta() {
+        return tratta != null ? tratta.calcolaPrezzoBase() : 0.0;
+    }
+
+    public boolean haPosto(int numeroPosto) {
+        return posto != null && posto.getNumero() == numeroPosto;
+    }
+
+    public int getNumeroPosto() {
+        return posto != null ? posto.getNumero() : -1;
+    }
+
+    public boolean haTipologiaPosto(String tipologia) {
+        return posto != null && tipologia != null && tipologia.equalsIgnoreCase(posto.getTipologia());
+    }
+
+    public String getCodiceCorsa() {
+        return corsa != null ? corsa.getCodice() : null;
+    }
+
+    public LocalDateTime getDataOraPartenzaCorsa() {
+        return corsa != null ? corsa.getDataOraPartenza() : null;
+    }
+
+    public boolean haCodiceLinea(String codiceLinea) {
+        return corsa != null && corsa.haCodiceLinea(codiceLinea);
+    }
+
+    public void accreditaVoucherAlViaggiatore(VoucherIndennizzo voucher) {
+        if (viaggiatore != null && voucher != null) {
+            viaggiatore.aggiungiVoucher(voucher);
+        }
     }
 
     public Viaggiatore getViaggiatore() {

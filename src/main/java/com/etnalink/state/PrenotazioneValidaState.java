@@ -10,7 +10,7 @@ public class PrenotazioneValidaState implements IStatoPrenotazione {
 
     @Override
     public void convalida(Prenotazione prenotazione, int postoOccupato) {
-        if (prenotazione.getPosto() == null || prenotazione.getPosto().getNumero() != postoOccupato) {
+        if (!prenotazione.haPosto(postoOccupato)) {
             throw new IllegalArgumentException("Convalida rifiutata: il posto occupato (" + postoOccupato +
                     ") non corrisponde al posto prenotato.");
         }
