@@ -41,20 +41,18 @@ class ObserverPatternTest {
     }
 
     @Test
-    void notifyObservers_creaNotificaERecapitaATuttiGliIscritti() {
-        corsa.addObserver(v1);
-        corsa.addObserver(v2);
+    void notificaOsservatori_creaNotificaERecapitaATuttiGliIscritti() {
+        corsa.registraOsservatore(v1);
+        corsa.registraOsservatore(v2);
 
-        corsa.notifyObservers("RITARDO_CORSA", "La partenza della corsa è posticipata di 15 minuti.");
+        corsa.notificaOsservatori("RITARDO_CORSA", "La partenza della corsa è posticipata di 15 minuti.");
 
-        // Verifica che Corsa istanzi Notifica e la inserisca in notificheGenerate
         assertEquals(1, corsa.getNotificheGenerate().size());
         Notifica n = corsa.getNotificheGenerate().get(0);
         assertEquals("RITARDO_CORSA", n.getOggetto());
         assertEquals("La partenza della corsa è posticipata di 15 minuti.", n.getMessaggio());
         assertEquals(LocalDateTime.of(2026, 6, 1, 10, 0), n.getDataOra());
 
-        // Verifica recapito a entrambi i viaggiatori
         assertEquals(1, v1.getNotifiche().size());
         assertEquals(n, v1.getNotifiche().get(0));
 
@@ -63,12 +61,12 @@ class ObserverPatternTest {
     }
 
     @Test
-    void removeObserver_nonInviaNotificheAllUtenteRimosso() {
-        corsa.addObserver(v1);
-        corsa.addObserver(v2);
-        corsa.removeObserver(v2);
+    void rimuoviOsservatore_nonInviaNotificheAllUtenteRimosso() {
+        corsa.registraOsservatore(v1);
+        corsa.registraOsservatore(v2);
+        corsa.rimuoviOsservatore(v2);
 
-        corsa.notifyObservers("AVVISO", "Test avviso");
+        corsa.notificaOsservatori("AVVISO", "Test avviso");
 
         assertEquals(1, v1.getNotifiche().size());
         assertEquals(0, v2.getNotifiche().size());

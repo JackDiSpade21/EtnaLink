@@ -14,20 +14,20 @@ import java.util.List;
  */
 public class GestioneCorseController {
 
-    private final EtnaLink etnaLink;
+    private final CatalogoAziendale catalogo;
 
-    public GestioneCorseController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
+    public GestioneCorseController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     public Corsa creaCorsa(String codiceLinea, String tipologia, String cadenza,
                            LocalDateTime dataOraPartenza, LocalDateTime dataOraArrivoPrevisto,
                            LocalDateTime terminePrenotazione, String targaAutobus, String cfAutista) {
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
-        if (linea == null || !"ATTIVA".equalsIgnoreCase(linea.getStato())) {
+        Linea linea = catalogo.trovaLinea(codiceLinea);
+        if (linea == null || !linea.isAttiva()) {
             throw new IllegalStateException("Impossibile programmare la corsa: la linea non è attiva o è in bozza (RD6).");
         }
-        if (linea.getTratte().isEmpty()) {
+        if (!linea.hasTratte()) {
             throw new IllegalStateException("Impossibile programmare la corsa: la linea non contiene tratte.");
         }
 
@@ -42,27 +42,24 @@ public class GestioneCorseController {
             throw new IllegalArgumentException("Il termine di prenotazione deve precedere la partenza ed essere nel futuro.");
         }
 
-        Autobus autobus = etnaLink.trovaAutobus(targaAutobus);
+        Autobus autobus = catalogo.trovaAutobus(targaAutobus);
         if (autobus == null) {
             throw new IllegalArgumentException("Autobus con targa " + targaAutobus + " non trovato.");
         }
 
-        Autista autista = etnaLink.trovaAutista(cfAutista);
+        Autista autista = catalogo.trovaAutista(cfAutista);
         if (autista == null) {
             throw new IllegalArgumentException("Autista con codice fiscale " + cfAutista + " non trovato.");
         }
 
-        // Verifica sovrapposizioni orarie mezzo
         if (!verificaDisponibilitaAutobus(autobus, dataOraPartenza, dataOraArrivoPrevisto, null)) {
             throw new IllegalStateException("Autobus " + targaAutobus + " già impegnato in un'altra corsa programmata in tale fascia.");
         }
 
-        // Verifica sovrapposizioni orarie autista
         if (!verificaDisponibilitaAutista(autista, dataOraPartenza, dataOraArrivoPrevisto, null)) {
             throw new IllegalStateException("Autista " + cfAutista + " già impegnato in un'altra corsa programmata in tale fascia.");
         }
 
-        // Verifica copertura turno di servizio (turno ordinario per corse DI_LINEA, straordinario per ON_DEMAND - UC6)
         String tipoTurnoRichiesto = "ON_DEMAND".equalsIgnoreCase(tipologia) ? "STRAORDINARIO" : "TURNO_ORDINARIO";
         if (!autista.isDisponibileInFascia(dataOraPartenza, dataOraArrivoPrevisto, tipoTurnoRichiesto)) {
             throw new IllegalStateException("L'autista " + cfAutista + " non ha un turno di lavoro (" + tipoTurnoRichiesto + ") che copre l'intervallo della corsa.");
@@ -74,7 +71,7 @@ public class GestioneCorseController {
         corsa.clonaMappaPosti(autobus);
 
         linea.aggiungiCorsa(corsa);
-        etnaLink.addCorsa(corsa);
+        catalogo.addCorsa(corsa);
         return corsa;
     }
 
@@ -85,12 +82,12 @@ public class GestioneCorseController {
             throw new IllegalStateException("Impossibile modificare: corsa non trovata o non programmata.");
         }
 
-        Autobus autobus = etnaLink.trovaAutobus(nuovaTargaAutobus);
+        Autobus autobus = catalogo.trovaAutobus(nuovaTargaAutobus);
         if (autobus == null) {
             throw new IllegalArgumentException("Autobus con targa " + nuovaTargaAutobus + " non trovato.");
         }
 
-        Autista autista = etnaLink.trovaAutista(nuovoCfAutista);
+        Autista autista = catalogo.trovaAutista(nuovoCfAutista);
         if (autista == null) {
             throw new IllegalArgumentException("Autista con codice fiscale " + nuovoCfAutista + " non trovato.");
         }
@@ -106,28 +103,21 @@ public class GestioneCorseController {
             throw new IllegalStateException("Turno autista (" + tipoTurnoRichiesto + ") non coperto.");
         }
 
-        // Controllo capienza e posti Semplici/Premium in caso di sostituzione veicolo (UC6 est. 6b)
         long prenotazioniAttive = corsa.getPrenotazioni().stream()
-                .filter(p -> !"ANNULLATA".equalsIgnoreCase(p.getStato()))
+                .filter(p -> !p.isAnnullata())
                 .count();
         if (autobus.getCapienza() < prenotazioniAttive) {
             throw new IllegalStateException("Impossibile sostituire l'autobus: capienza inferiore alle prenotazioni già attive.");
         }
         if (!autobus.getMappaPosti().isEmpty()) {
             long prenSemplici = corsa.getPrenotazioni().stream()
-                    .filter(p -> !"ANNULLATA".equalsIgnoreCase(p.getStato()) && p.getPosto() != null
-                            && "SEMPLICE".equalsIgnoreCase(p.getPosto().getTipologia()))
+                    .filter(p -> !p.isAnnullata() && p.haTipologiaPosto("SEMPLICE"))
                     .count();
             long prenPremium = corsa.getPrenotazioni().stream()
-                    .filter(p -> !"ANNULLATA".equalsIgnoreCase(p.getStato()) && p.getPosto() != null
-                            && "PREMIUM".equalsIgnoreCase(p.getPosto().getTipologia()))
+                    .filter(p -> !p.isAnnullata() && p.haTipologiaPosto("PREMIUM"))
                     .count();
-            long busSemplici = autobus.getMappaPosti().stream()
-                    .filter(p -> "SEMPLICE".equalsIgnoreCase(p.getTipologia()))
-                    .count();
-            long busPremium = autobus.getMappaPosti().stream()
-                    .filter(p -> "PREMIUM".equalsIgnoreCase(p.getTipologia()))
-                    .count();
+            long busSemplici = autobus.contaPostiPerTipologia("SEMPLICE");
+            long busPremium = autobus.contaPostiPerTipologia("PREMIUM");
             if (busSemplici < prenSemplici || busPremium < prenPremium) {
                 throw new IllegalStateException("Impossibile sostituire l'autobus: posti Semplici o Premium insufficienti rispetto alle prenotazioni già effettuate.");
             }
@@ -139,8 +129,8 @@ public class GestioneCorseController {
         corsa.setAutista(autista);
         corsa.setStato("MODIFICATA");
 
-        // Notifica a tutti gli osservatori (RD8)
-        corsa.notifyObservers("MODIFICA_CORSA", "La corsa " + codiceCorsa + " è stata modificata: nuova partenza " + nuovaPartenza);
+        // Notifica a tutti gli osservatori (UC6)
+        corsa.notificaOsservatori("MODIFICA_CORSA", "La corsa " + codiceCorsa + " è stata modificata: nuova partenza " + nuovaPartenza);
         return true;
     }
 
@@ -149,35 +139,33 @@ public class GestioneCorseController {
         if (corsa == null) {
             throw new IllegalArgumentException("Corsa " + codiceCorsa + " non trovata.");
         }
-        if (!"PROGRAMMATA".equalsIgnoreCase(corsa.getStato()) && !"MODIFICATA".equalsIgnoreCase(corsa.getStato())) {
+        if (!corsa.isAttiva()) {
             throw new IllegalStateException("La corsa non è in stato modificabile o programmata.");
         }
 
         corsa.setStato("ANNULLATA");
 
-        // Annullamento di tutte le prenotazioni collegate
+        // Annullamento tramite State Pattern di tutte le prenotazioni valide collegate
         for (Prenotazione p : corsa.getPrenotazioni()) {
-            p.setStato("ANNULLATA");
+            if (p.isValida()) {
+                p.annulla();
+            }
         }
 
-        // Notifica automatica a tutti gli iscritti (RD8)
-        corsa.notifyObservers("SOPPRESSIONE_CORSA", motivazione);
+        // Notifica automatica a tutti gli iscritti (UC6)
+        corsa.notificaOsservatori("SOPPRESSIONE_CORSA", motivazione);
         return true;
     }
 
     public Corsa trovaCorsa(String codiceCorsa) {
-        if (codiceCorsa == null) return null;
-        return etnaLink.getCorse().stream()
-                .filter(c -> c.getCodice().equalsIgnoreCase(codiceCorsa.trim()))
-                .findFirst()
-                .orElse(null);
+        return catalogo.trovaCorsa(codiceCorsa);
     }
 
     public List<Corsa> trovaCorsePrenotabili(String codiceLinea, String partenza, String destinazione, LocalDate data) {
         List<Corsa> res = new ArrayList<>();
         LocalDateTime now = ClockProvider.getInstance().now();
 
-        for (Corsa c : etnaLink.getCorse()) {
+        for (Corsa c : catalogo.getCorse()) {
             if (!"PROGRAMMATA".equalsIgnoreCase(c.getStato())) {
                 continue;
             }
@@ -187,11 +175,11 @@ public class GestioneCorseController {
             if (c.getTerminePrenotazione() != null && now.isAfter(c.getTerminePrenotazione())) {
                 continue;
             }
-            if (codiceLinea != null && !c.getLinea().getCodice().equalsIgnoreCase(codiceLinea.trim())) {
+            if (codiceLinea != null && !c.haCodiceLinea(codiceLinea)) {
                 continue;
             }
             if (partenza != null && destinazione != null) {
-                if (c.getLinea().trovaTratta(partenza, destinazione) == null) {
+                if (c.trovaTratta(partenza, destinazione) == null) {
                     continue;
                 }
             }
@@ -201,42 +189,10 @@ public class GestioneCorseController {
     }
 
     public boolean verificaDisponibilitaAutobus(Autobus autobus, LocalDateTime partenza, LocalDateTime arrivo, String codiceCorsaEsclusa) {
-        if (autobus == null) return false;
-        for (Corsa c : etnaLink.getCorse()) {
-            if (codiceCorsaEsclusa != null && c.getCodice().equalsIgnoreCase(codiceCorsaEsclusa)) {
-                continue;
-            }
-            if ("ANNULLATA".equalsIgnoreCase(c.getStato())) {
-                continue;
-            }
-            if (c.getAutobus().equals(autobus)) {
-                boolean sovrapposizione = !(arrivo.isBefore(c.getDataOraPartenza()) || arrivo.isEqual(c.getDataOraPartenza()) ||
-                                            partenza.isAfter(c.getDataOraArrivoPrevisto()) || partenza.isEqual(c.getDataOraArrivoPrevisto()));
-                if (sovrapposizione) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return catalogo.isAutobusDisponibileSuCorse(autobus, partenza, arrivo, codiceCorsaEsclusa);
     }
 
     public boolean verificaDisponibilitaAutista(Autista autista, LocalDateTime partenza, LocalDateTime arrivo, String codiceCorsaEsclusa) {
-        if (autista == null) return false;
-        for (Corsa c : etnaLink.getCorse()) {
-            if (codiceCorsaEsclusa != null && c.getCodice().equalsIgnoreCase(codiceCorsaEsclusa)) {
-                continue;
-            }
-            if ("ANNULLATA".equalsIgnoreCase(c.getStato())) {
-                continue;
-            }
-            if (c.getAutista().equals(autista)) {
-                boolean sovrapposizione = !(arrivo.isBefore(c.getDataOraPartenza()) || arrivo.isEqual(c.getDataOraPartenza()) ||
-                                            partenza.isAfter(c.getDataOraArrivoPrevisto()) || partenza.isEqual(c.getDataOraArrivoPrevisto()));
-                if (sovrapposizione) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return catalogo.isAutistaDisponibileSuCorse(autista, partenza, arrivo, codiceCorsaEsclusa);
     }
 }

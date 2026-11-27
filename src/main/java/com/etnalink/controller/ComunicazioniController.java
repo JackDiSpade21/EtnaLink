@@ -14,15 +14,14 @@ import java.util.List;
  */
 public class ComunicazioniController {
 
-    private final EtnaLink etnaLink;
+    private final CatalogoAziendale catalogo;
 
-    public ComunicazioniController(EtnaLink etnaLink) {
-        this.etnaLink = etnaLink;
+    public ComunicazioniController(CatalogoAziendale catalogo) {
+        this.catalogo = catalogo;
     }
 
     /**
      * Pubblica un avviso amministrativo su una linea attiva e lo notifica a tutti i viaggiatori iscritti (UC10).
-     *
      */
     public int inviaAvvisoAmministrativo(String codiceLinea, String titolo, String messaggio) {
         if (codiceLinea == null || codiceLinea.trim().isEmpty()) {
@@ -35,11 +34,11 @@ public class ComunicazioniController {
             throw new IllegalArgumentException("Il messaggio dell'avviso amministrativo non può essere vuoto.");
         }
 
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             throw new IllegalArgumentException("Linea non trovata: " + codiceLinea);
         }
-        if (!"ATTIVA".equalsIgnoreCase(linea.getStato())) {
+        if (!linea.isAttiva()) {
             throw new IllegalStateException("Impossibile inviare avvisi amministrativi su una linea in stato BOZZA.");
         }
 
@@ -48,7 +47,7 @@ public class ComunicazioniController {
         String oggettoFormattato = "AVVISO_LINEA [" + linea.getCodice() + "]: " + titolo.trim();
         linea.pubblicaAvviso(oggettoFormattato, messaggio.trim());
 
-        return linea.getOsservatori().size();
+        return linea.getNumeroOsservatori();
     }
 
     /**
@@ -58,27 +57,22 @@ public class ComunicazioniController {
     public void sincronizzaOsservatoriLinea(Linea linea) {
         if (linea == null) return;
         LocalDate oggi = ClockProvider.getInstance().today();
+        String codiceLinea = linea.getCodice();
 
-        for (Viaggiatore v : etnaLink.getViaggiatori()) {
-            boolean haAbbonamentoLinea = v.getAbbonamentoAttivo() != null
-                    && v.getAbbonamentoAttivo().isAttivo(oggi)
-                    && linea.equals(v.getAbbonamentoAttivo().getLinea());
-
-            boolean haPrenotazioneAttivaLinea = v.getPrenotazioni().stream()
-                    .anyMatch(p -> p.getCorsa() != null
-                            && linea.equals(p.getCorsa().getLinea())
-                            && ("VALIDA".equalsIgnoreCase(p.getStato()) || "CONVALIDATA".equalsIgnoreCase(p.getStato())));
+        for (Viaggiatore v : catalogo.getViaggiatori()) {
+            boolean haAbbonamentoLinea = v.haAbbonamentoAttivoSuLinea(codiceLinea, oggi);
+            boolean haPrenotazioneAttivaLinea = v.haPrenotazioneAttivaSuLinea(codiceLinea);
 
             if (haAbbonamentoLinea || haPrenotazioneAttivaLinea) {
-                linea.iscriviOsservatore(v);
+                linea.registraOsservatore(v);
             } else {
-                linea.disiscriviOsservatore(v);
+                linea.rimuoviOsservatore(v);
             }
         }
     }
 
     public List<Notifica> getAvvisiLinea(String codiceLinea) {
-        Linea linea = etnaLink.trovaLinea(codiceLinea);
+        Linea linea = catalogo.trovaLinea(codiceLinea);
         if (linea == null) {
             return Collections.emptyList();
         }

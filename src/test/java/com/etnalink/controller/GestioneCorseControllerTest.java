@@ -115,7 +115,7 @@ class GestioneCorseControllerTest {
                 "Elena", "Motta", "elena@test.it", "Pass1234!",
                 "MTTLNE94D41C351X", LocalDate.of(1994, 4, 1), List.of()
         );
-        corsa.addObserver(v);
+        corsa.registraOsservatore(v);
 
         LocalDateTime nuovaPartenza = LocalDateTime.of(giorno, LocalTime.of(8, 30));
         LocalDateTime nuovoArrivo = LocalDateTime.of(giorno, LocalTime.of(10, 0));

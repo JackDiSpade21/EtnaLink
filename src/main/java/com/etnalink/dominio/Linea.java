@@ -1,8 +1,9 @@
 package com.etnalink.dominio;
 
 import com.etnalink.documentazione.CartellaDocumentazione;
+import com.etnalink.documentazione.ElementoDocumentazione;
 import com.etnalink.generator.ClockProvider;
-import com.etnalink.observer.ObserverCorsa;
+import com.etnalink.observer.SoggettoNotifiche;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +11,11 @@ import java.util.Objects;
 
 /**
  * Rappresenta un itinerario di trasporto aziendale composto da una sequenza di tratte.
- * Nella terza iterazione agisce anche da Subject per la pubblicazione di avvisi amministrativi (UC10),
+ * Specializza SoggettoNotifiche (GoF Observer con modello Push) per gli avvisi amministrativi (UC10),
  * verifica la copertura delle tratte per le richieste on-demand (UC13, RD7) e mantiene
- * la radice dell'albero Composite della documentazione di linea (UC14, UC15).
+ * in memoria la radice dell'albero Composite della documentazione di linea (UC14, UC15).
  */
-public class Linea {
+public class Linea extends SoggettoNotifiche {
 
     private String codice;
     private String nome;
@@ -22,7 +23,6 @@ public class Linea {
     private String stato; // ATTIVA, BOZZA
     private List<Tratta> tratte = new ArrayList<>();
     private List<Corsa> corse = new ArrayList<>();
-    private List<ObserverCorsa> osservatori = new ArrayList<>();
     private List<Notifica> avvisiAmministrativi = new ArrayList<>();
     private CartellaDocumentazione cartellaRadice;
 
@@ -71,20 +71,6 @@ public class Linea {
         return true;
     }
 
-    public void iscriviOsservatore(ObserverCorsa observer) {
-        if (observer != null && !osservatori.contains(observer)) {
-            osservatori.add(observer);
-        }
-    }
-
-    public void disiscriviOsservatore(ObserverCorsa observer) {
-        osservatori.remove(observer);
-    }
-
-    public List<ObserverCorsa> getOsservatori() {
-        return osservatori;
-    }
-
     /**
      * Crea un avviso amministrativo di linea, lo memorizza nella bacheca della linea
      * e lo recapita a tutti i viaggiatori iscritti come osservatori (UC10).
@@ -92,10 +78,28 @@ public class Linea {
     public Notifica pubblicaAvviso(String oggetto, String messaggio) {
         Notifica notifica = new Notifica(oggetto, messaggio, ClockProvider.getInstance().now());
         avvisiAmministrativi.add(notifica);
-        for (ObserverCorsa obs : osservatori) {
-            obs.riceviNotifica(notifica);
-        }
+        super.notificaOsservatori(notifica);
         return notifica;
+    }
+
+    public boolean isAttiva() {
+        return "ATTIVA".equalsIgnoreCase(stato);
+    }
+
+    public boolean isInBozza() {
+        return "BOZZA".equalsIgnoreCase(stato);
+    }
+
+    public ElementoDocumentazione trovaElementoDocumentazione(String idElemento) {
+        return getCartellaRadice().trovaElemento(idElemento);
+    }
+
+    public boolean hasTratte() {
+        return !tratte.isEmpty();
+    }
+
+    public int getNumeroTratte() {
+        return tratte.size();
     }
 
     public List<Notifica> getAvvisiAmministrativi() {

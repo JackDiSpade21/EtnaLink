@@ -1,7 +1,7 @@
 package com.etnalink.dominio;
 
 import com.etnalink.generator.ClockProvider;
-import com.etnalink.observer.ObserverCorsa;
+import com.etnalink.observer.SoggettoNotifiche;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -11,9 +11,9 @@ import java.util.Objects;
 
 /**
  * Viaggio programmato su una linea, con uno specifico autobus e autista assegnati.
- * Fa da Subject (Observer Pattern) e Creator delle istanze di Notifica.
+ * Specializza SoggettoNotifiche (GoF Observer con modello Push) e agisce da Creator delle Notifiche.
  */
-public class Corsa {
+public class Corsa extends SoggettoNotifiche {
 
     private String codice;
     private String tipologia; // DI_LINEA, ON_DEMAND
@@ -30,7 +30,6 @@ public class Corsa {
 
     private List<Posto> postiDisponibili = new ArrayList<>();
     private List<Prenotazione> prenotazioni = new ArrayList<>();
-    private List<ObserverCorsa> observers = new ArrayList<>();
     private List<Notifica> notificheGenerate = new ArrayList<>();
 
     public Corsa(String codice, String tipologia, String cadenza,
@@ -74,9 +73,24 @@ public class Corsa {
 
         boolean giaPrenotato = prenotazioni.stream()
                 .anyMatch(pr -> !"ANNULLATA".equalsIgnoreCase(pr.getStato()) &&
-                                pr.getPosto() != null &&
-                                pr.getPosto().getNumero() == numeroPosto);
+                                pr.haPosto(numeroPosto));
         return !giaPrenotato;
+    }
+
+    // Verifica se la corsa è attualmente attiva (PROGRAMMATA o MODIFICATA).
+    public boolean isAttiva() {
+        return "PROGRAMMATA".equalsIgnoreCase(stato) || "MODIFICATA".equalsIgnoreCase(stato);
+    }
+
+
+    // Verifica se la corsa impiega l'autobus specificato.
+    public boolean impiegaAutobus(Autobus target) {
+        return autobus != null && autobus.equals(target);
+    }
+
+    // Ricerca una tratta sulla linea associata alla corsa.
+    public Tratta trovaTratta(String partenza, String destinazione) {
+        return linea != null ? linea.trovaTratta(partenza, destinazione) : null;
     }
 
     /**
@@ -150,26 +164,44 @@ public class Corsa {
         }
     }
 
-    public void addObserver(ObserverCorsa o) {
-        if (o != null && !observers.contains(o)) {
-            observers.add(o);
-        }
-    }
-
-    public void removeObserver(ObserverCorsa o) {
-        observers.remove(o);
-    }
-
     /**
      * Crea l'istanza di Notifica, la memorizza nello storico delle notifiche generate
-     * e la recapita a ciascun osservatore registrato.
+     * e la recapita a ciascun osservatore registrato (GoF Observer Push).
      */
-    public void notifyObservers(String oggetto, String messaggio) {
+    public void notificaOsservatori(String oggetto, String messaggio) {
         Notifica notifica = new Notifica(oggetto, messaggio, ClockProvider.getInstance().now());
         notificheGenerate.add(notifica);
-        for (ObserverCorsa observer : observers) {
-            observer.riceviNotifica(notifica);
-        }
+        super.notificaOsservatori(notifica);
+    }
+
+    public boolean isCondottaDa(String cfAutista) {
+        return autista != null && cfAutista != null
+                && autista.getCodiceFiscale() != null
+                && autista.getCodiceFiscale().equalsIgnoreCase(cfAutista.trim());
+    }
+
+    public boolean haCodiceLinea(String codiceLinea) {
+        return linea != null && codiceLinea != null
+                && linea.getCodice() != null
+                && linea.getCodice().equalsIgnoreCase(codiceLinea.trim());
+    }
+
+    public String getCodiceLinea() {
+        return linea != null ? linea.getCodice() : null;
+    }
+
+    public boolean isAutobusVip() {
+        return autobus != null && "VIP".equalsIgnoreCase(autobus.getTipologia());
+    }
+
+    public boolean appartieneAMeseAnno(int mese, int anno) {
+        return dataOraPartenza != null
+                && dataOraPartenza.getMonthValue() == mese
+                && dataOraPartenza.getYear() == anno;
+    }
+
+    public List<Tratta> getTratteLinea() {
+        return linea != null ? linea.getTratte() : new ArrayList<>();
     }
 
     public String getCodice() {
@@ -284,14 +316,6 @@ public class Corsa {
 
     public Prenotazione trovaPrenotazione(String codicePrenotazione) {
         return getPrenotazioneByCodice(codicePrenotazione);
-    }
-
-    public List<ObserverCorsa> getObservers() {
-        return observers;
-    }
-
-    public void setObservers(List<ObserverCorsa> observers) {
-        this.observers = observers;
     }
 
     public List<Notifica> getNotificheGenerate() {

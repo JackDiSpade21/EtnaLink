@@ -1,6 +1,6 @@
 package com.etnalink.dominio;
 
-import com.etnalink.observer.ObserverCorsa;
+import com.etnalink.observer.IOsservatoreNotifiche;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -11,7 +11,7 @@ import java.util.List;
  * Specializzazione di Utente che modella il cliente del servizio di trasporto,
  * destinatario di riduzioni tariffarie, titoli di abbonamento e notifiche di corsa/linea.
  */
-public class Viaggiatore extends Utente implements ObserverCorsa {
+public class Viaggiatore extends Utente implements IOsservatoreNotifiche {
 
     private LocalDate dataNascita;
     private List<Agevolazione> agevolazioni = new ArrayList<>();
@@ -126,6 +126,37 @@ public class Viaggiatore extends Utente implements ObserverCorsa {
         if (prenotazione != null && !prenotazioni.contains(prenotazione)) {
             prenotazioni.add(prenotazione);
         }
+    }
+
+    public boolean haAbbonamentoAttivoSuLinea(String codiceLinea, LocalDate dataRiferimento) {
+        if (abbonamentoAttivo == null || codiceLinea == null) {
+            return false;
+        }
+        return abbonamentoAttivo.isAttivo(dataRiferimento) && abbonamentoAttivo.haCodiceLinea(codiceLinea);
+    }
+
+    public boolean haPrenotazioneAttivaSuLinea(String codiceLinea) {
+        if (codiceLinea == null) {
+            return false;
+        }
+        return prenotazioni.stream()
+                .anyMatch(p -> p.haCodiceLinea(codiceLinea) && p.isAttiva());
+    }
+
+    public String getCodiceAbbonamentoAttivo() {
+        return abbonamentoAttivo != null ? abbonamentoAttivo.getCodice() : null;
+    }
+
+    public int getNumeroAgevolazioni() {
+        return agevolazioni.size();
+    }
+
+    public int getNumeroNotifiche() {
+        return notifiche.size();
+    }
+
+    public boolean haNotifiche() {
+        return !notifiche.isEmpty();
     }
 
     public List<Notifica> getNotifiche() {
