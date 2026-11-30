@@ -10,6 +10,4 @@ etnalink/.mvn/
 etnalink/mvnw
 etnalink/mvnw.cmd
 .vscode/
-.tools/
-mvn.cmd
-mvn.ps1
+*.bak

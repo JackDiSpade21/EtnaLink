@@ -101,6 +101,8 @@ public class MenuController {
             menuViaggiatore((Viaggiatore) u);
         } else if (u instanceof Ispettore) {
             menuIspettore();
+        } else if (u instanceof Autista) {
+            menuAutista();
         }
     }
 

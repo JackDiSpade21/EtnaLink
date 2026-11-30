@@ -5,7 +5,6 @@ import com.etnalink.controller.EtnaLink;
 import com.etnalink.documentazione.CartellaDocumentazione;
 import com.etnalink.documentazione.DocumentoLinea;
 import com.etnalink.documentazione.TipoDocumentoLinea;
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
 import com.etnalink.dominio.Abbonamento;
 import com.etnalink.dominio.Amministratore;
 import com.etnalink.dominio.Autista;
@@ -24,8 +23,6 @@ import com.etnalink.dominio.Utente;
 import com.etnalink.dominio.Viaggiatore;
 import com.etnalink.dominio.VoucherIndennizzo;
 import com.etnalink.generator.ClockProvider;
-import com.etnalink.strategy.CalcoloCostoAbbonamentoStandardStrategy;
-import com.etnalink.strategy.CalcoloPrezzoBigliettoStandardStrategy;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
@@ -33,8 +30,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -63,24 +58,14 @@ final class ApiHandlers {
         Map<String, Object> run(HttpExchange ex, Map<String, List<String>> params) throws Exception;
     }
 
-    static Path inizializzaDatiDemo(EtnaLink etnaLink) {
-        Path tempDocRoot = null;
-        try {
-            tempDocRoot = Files.createTempDirectory("etnalink_web_demo_");
-            etnaLink.getDocumentazioneLineaController().setRepository(
-                    new FileSystemDocumentazioneLineaRepository(tempDocRoot)
-            );
-        } catch (IOException e) {
-            System.err.println("Avviso directory doc: " + e.getMessage());
-        }
-
+    static void inizializzaDatiDemo(EtnaLink etnaLink) {
         LocalDate today = ClockProvider.getInstance().today();
         LocalDate domani = today.plusDays(1);
         LocalDate dopodomani = today.plusDays(2);
 
         Viaggiatore marco = etnaLink.getRegistrazioneController().registraViaggiatore(
-                "Marco", "Luca", "viaggiatore@etnalink.it", "Viag2026!",
-                "MRCLCU95E10C351K", LocalDate.of(1995, 5, 10), List.of()
+                "Marco", "Polo", "viaggiatore@etnalink.it", "Viag2026!",
+                "PLOMRC95E10C351K", LocalDate.of(1995, 5, 10), List.of()
         );
         Viaggiatore anna = etnaLink.getRegistrazioneController().registraViaggiatore(
                 "Anna", "Marino", "anna@etnalink.it", "Anna2026!",
@@ -156,8 +141,6 @@ final class ApiHandlers {
                 "Portale infomobilita regionale", TipoDocumentoLinea.LINK_INFORMATIVO,
                 "https://etnalink.it/infomobilita".getBytes(StandardCharsets.UTF_8)
         );
-
-        return tempDocRoot;
     }
 
     static void register(HttpServer server, EtnaLink etnaLink) {
@@ -201,9 +184,8 @@ final class ApiHandlers {
             if (pol == null) {
                 throw new IllegalArgumentException("Politica non trovata: " + codicePolitica);
             }
-            Linea l = pol.getCodiceLinea() != null ? etnaLink.trovaLinea(pol.getCodiceLinea()) : null;
             Viaggiatore v = etnaLink.getCurrentUser() instanceof Viaggiatore ? (Viaggiatore) etnaLink.getCurrentUser() : null;
-            double prezzoFinale = new CalcoloCostoAbbonamentoStandardStrategy().calcolaCosto(pol, v, l);
+            double prezzoFinale = etnaLink.getAbbonamentoController().calcolaCostoAbbonamento(pol, v);
             long scontoPct = v != null ? Math.round(v.getScontoMassimoAgevolazioni(ClockProvider.getInstance().today()) * 100.0) : 0;
             return WebMapper.mapOf("prezzoListino", pol.getPrezzoListino(), "prezzoFinale", prezzoFinale, "scontoPercentuale", scontoPct);
         });
@@ -277,17 +259,16 @@ final class ApiHandlers {
             String modalita = emptyToNull(param(p, "modalita"));
             if (modalita == null) modalita = "BIGLIETTO_SINGOLO";
             LocalDate today = ClockProvider.getInstance().today();
-            CalcoloPrezzoBigliettoStandardStrategy strategy = new CalcoloPrezzoBigliettoStandardStrategy();
             double importo = 0.0;
             if ("ABBONAMENTO".equalsIgnoreCase(modalita)) {
                 String codAbb = emptyToNull(param(p, "codiceAbbonamento"));
                 Abbonamento abb = codAbb != null ? etnaLink.trovaAbbonamento(codAbb) : (v != null ? v.getAbbonamentoAttivo() : null);
                 if (posto != null && "PREMIUM".equalsIgnoreCase(posto.getTipologia())
-                        && abb != null && abb.getPolitica() != null && !abb.getPolitica().isIncludePostiPremium()) {
-                    importo = strategy.calcolaSupplementoPostoPremium(tratta, v, today);
+                        && abb != null && !abb.includePostiPremium()) {
+                    importo = etnaLink.getPrenotazioneController().calcolaSupplementoPostoPremium(tratta, v, today);
                 }
             } else {
-                importo = strategy.calcolaPrezzo(tratta, corsa, posto, v, today);
+                importo = etnaLink.getPrenotazioneController().calcolaPrezzoBiglietto(tratta, corsa, posto, v, today);
             }
             long scontoPct = v != null ? Math.round(v.getScontoMassimoAgevolazioni(today) * 100.0) : 0;
             return WebMapper.mapOf("importo", importo, "prezzoBase", tratta.calcolaPrezzoBase(), "scontoPercentuale", scontoPct);

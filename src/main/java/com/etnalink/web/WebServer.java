@@ -108,18 +108,13 @@ public class WebServer {
 
         EtnaLink etnaLink = EtnaLink.getInstance();
         etnaLink.inizializzaDatiDiBase();
-        Path tempDocRoot = ApiHandlers.inizializzaDatiDemo(etnaLink);
-        if (tempDocRoot != null) {
-            Runtime.getRuntime().addShutdownHook(new Thread(() ->
-                    etnaLink.getDocumentazioneLineaController().getRepository().eliminaDirectory("")
-            ));
-        }
+        ApiHandlers.inizializzaDatiDemo(etnaLink);
 
         WebServer demo = new WebServer(port);
         demo.start();
         System.out.println("EtnaLink WebApp avviata su http://localhost:" + port);
         System.out.println("Account demo: admin@etnalink.it / Admin2026! | ispettore@etnalink.it / Isp2026!");
         System.out.println("Account demo: viaggiatore@etnalink.it / Viag2026! | anna@etnalink.it / Anna2026!");
-        System.out.println("Autisti CF:   VRDGPP75C12C351Y | BNCCRM82D15C351Z");
+        System.out.println("Account demo: autista@etnalink.it / Aut2026! (CF: VRDGPP75C12C351Y)");
     }
 }

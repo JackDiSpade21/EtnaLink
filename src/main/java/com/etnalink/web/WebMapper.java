@@ -107,6 +107,9 @@ final class WebMapper {
         } else if (u instanceof Ispettore) {
             m.put("ruolo", "ISPETTORE");
             m.put("matricola", ((Ispettore) u).getMatricolaServizio());
+        } else if (u instanceof Autista) {
+            m.put("ruolo", "AUTISTA");
+            m.put("stipendioFisso", ((Autista) u).getStipendioFisso());
         } else if (u instanceof Viaggiatore) {
             Viaggiatore v = (Viaggiatore) u;
             m.put("ruolo", "VIAGGIATORE");

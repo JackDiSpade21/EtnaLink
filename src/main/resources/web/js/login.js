@@ -4,6 +4,7 @@ function vaiAllaAreaRuolo(utente) {
     if (!utente) return;
     if (utente.ruolo === "VIAGGIATORE") window.location.href = "/home.html";
     else if (utente.ruolo === "ISPETTORE") window.location.href = "/ispettore.html";
+    else if (utente.ruolo === "AUTISTA") window.location.href = "/autista.html";
     else if (utente.ruolo === "AMMINISTRATORE") window.location.href = "/admin-rete.html";
 }
 

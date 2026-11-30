@@ -4,16 +4,12 @@ import com.etnalink.controller.EtnaLink;
 import com.etnalink.controller.MenuController;
 import com.etnalink.documentazione.CartellaDocumentazione;
 import com.etnalink.documentazione.TipoDocumentoLinea;
-import com.etnalink.documentazione.repository.FileSystemDocumentazioneLineaRepository;
 import com.etnalink.dominio.Corsa;
 import com.etnalink.dominio.Linea;
 import com.etnalink.dominio.Viaggiatore;
 import com.etnalink.generator.ClockProvider;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -25,36 +21,21 @@ public class Main {
     public static void main(String[] args) {
         EtnaLink etnaLink = EtnaLink.getInstance();
         etnaLink.inizializzaDatiDiBase();
-        Path tempDocRoot = inizializzaDatiDemo(etnaLink);
-        try {
-            MenuController menuController = new MenuController(etnaLink);
-            menuController.avvia();
-        } finally {
-            if (tempDocRoot != null) {
-                etnaLink.getDocumentazioneLineaController().getRepository().eliminaDirectory("");
-            }
-        }
+        inizializzaDatiDemo(etnaLink);
+        MenuController menuController = new MenuController(etnaLink);
+        menuController.avvia();
     }
 
 
-    private static Path inizializzaDatiDemo(EtnaLink etnaLink) {
-        Path tempDocRoot = null;
-        try {
-            tempDocRoot = Files.createTempDirectory("etnalink_demo_doc_");
-            etnaLink.getDocumentazioneLineaController().setRepository(
-                    new FileSystemDocumentazioneLineaRepository(tempDocRoot)
-            );
-        } catch (IOException ignored) {
-            System.err.println("Errore " + ignored.getMessage());
-        }
+    private static void inizializzaDatiDemo(EtnaLink etnaLink) {
 
         LocalDate today = ClockProvider.getInstance().today();
         LocalDate domani = today.plusDays(1);
         LocalDate dopodomani = today.plusDays(2);
 
         Viaggiatore marco = etnaLink.getRegistrazioneController().registraViaggiatore(
-                "Marco", "Luca", "viaggiatore@etnalink.it", "Viag2026!",
-                "MRCLCU95E10C351K", LocalDate.of(1995, 5, 10), List.of()
+                "Marco", "Polo", "viaggiatore@etnalink.it", "Viag2026!",
+                "PLOMRC95E10C351K", LocalDate.of(1995, 5, 10), List.of()
         );
         Viaggiatore anna = etnaLink.getRegistrazioneController().registraViaggiatore(
                 "Anna", "Marino", "anna@etnalink.it", "Anna2026!",
@@ -124,8 +105,7 @@ public class Main {
                 "https://etnalink.it/infomobilita".getBytes(StandardCharsets.UTF_8)
         );
 
-        System.out.println("Dati demo caricati | Account: admin@etnalink.it / Admin2026! | ispettore@etnalink.it / Isp2026! | viaggiatore@etnalink.it / Viag2026! | anna@etnalink.it / Anna2026!");
+        System.out.println("Dati demo caricati | Account: admin@etnalink.it / Admin2026! | ispettore@etnalink.it / Isp2026! | viaggiatore@etnalink.it / Viag2026! | anna@etnalink.it / Anna2026! | autista@etnalink.it / Aut2026!");
         System.out.println("Autisti precaricati (CF): VRDGPP75C12C351Y (Verdi), BNCCRM82D15C351Z (Bianchi) | Data base corse demo: " + domani);
-        return tempDocRoot;
     }
 }
