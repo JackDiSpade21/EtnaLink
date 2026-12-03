@@ -73,6 +73,23 @@ final class ApiHandlers {
         );
         etnaLink.getAbbonamentoController().sottoscriviAbbonamento(marco, "POL-MENS-L1", "LIN-01");
 
+        etnaLink.getGestioneFlottaController().aggiungiAutobus("ET456LK", "STANDARD", 6, List.of(
+                new Posto(1, "SEMPLICE", "FINESTRINO"),
+                new Posto(2, "SEMPLICE", "STANDARD"),
+                new Posto(3, "SEMPLICE", "FINESTRINO"),
+                new Posto(4, "SEMPLICE", "STANDARD"),
+                new Posto(5, "SEMPLICE", "USCITA"),
+                new Posto(6, "SEMPLICE", "USCITA")
+        ));
+        etnaLink.getGestioneAutistiController().inserisciAutista(
+                "Salvo", "Russo", "salvo.russo@etnalink.it", "Aut2026!", "RSSSLV85M10C351T", 1800.0
+        );
+        for (int i = 0; i <= 30; i++) {
+            etnaLink.getGestioneAutistiController().assegnaTurnoOrdinario(
+                    "RSSSLV85M10C351T", today.plusDays(i), LocalTime.of(7, 0), LocalTime.of(15, 0)
+            );
+        }
+
         etnaLink.getGestioneAutistiController().aggiungiFasciaDisponibilita(
                 "VRDGPP75C12C351Y", domani, LocalTime.of(15, 0), LocalTime.of(18, 0)
         );
@@ -103,6 +120,20 @@ final class ApiHandlers {
                 LocalDateTime.of(domani, LocalTime.of(11, 30)),
                 LocalDateTime.of(domani, LocalTime.of(10, 30)),
                 "AA123BB", "VRDGPP75C12C351Y"
+        );
+        etnaLink.getGestioneCorseController().creaCorsa(
+                "LIN-04", "DI_LINEA", "GIORNALIERA",
+                LocalDateTime.of(domani, LocalTime.of(8, 30)),
+                LocalDateTime.of(domani, LocalTime.of(9, 20)),
+                LocalDateTime.of(domani, LocalTime.of(8, 0)),
+                "ET456LK", "RSSSLV85M10C351T"
+        );
+        etnaLink.getGestioneCorseController().creaCorsa(
+                "LIN-05", "DI_LINEA", "GIORNALIERA",
+                LocalDateTime.of(domani, LocalTime.of(10, 0)),
+                LocalDateTime.of(domani, LocalTime.of(10, 35)),
+                LocalDateTime.of(domani, LocalTime.of(9, 30)),
+                "ET456LK", "RSSSLV85M10C351T"
         );
 
         etnaLink.getPrenotazioneController().confermaPrenotazione(
@@ -140,6 +171,24 @@ final class ApiHandlers {
                 "LIN-01", null, "bollettino_esterno",
                 "Portale infomobilita regionale", TipoDocumentoLinea.LINK_INFORMATIVO,
                 "https://etnalink.it/infomobilita".getBytes(StandardCharsets.UTF_8)
+        );
+
+        CartellaDocumentazione cartellaUrbana = etnaLink.getDocumentazioneLineaController().creaCartella(
+                "LIN-02", null, "Orari e Fermate", "Percorso urbano Catania - Gravina / Canalicchio"
+        );
+        etnaLink.getDocumentazioneLineaController().caricaDocumento(
+                "LIN-02", cartellaUrbana.getId(), "orari_urbana_lin02.pdf",
+                "Orario feriale e festivo LIN-02", TipoDocumentoLinea.TABELLA_ORARI_PDF,
+                "%PDF-1.4 Demo Orari LIN-02".getBytes(StandardCharsets.UTF_8)
+        );
+
+        CartellaDocumentazione cartellaPaesi = etnaLink.getDocumentazioneLineaController().creaCartella(
+                "LIN-04", null, "Orari Paesi Etnei", "Fermate Tremestieri, San Giovanni la Punta, Trecastagni, Pedara"
+        );
+        etnaLink.getDocumentazioneLineaController().caricaDocumento(
+                "LIN-04", cartellaPaesi.getId(), "fermate_paesi_etnei.txt",
+                "Elenco fermate principali LIN-04", TipoDocumentoLinea.AVVISO_TESTUALE,
+                "Fermate: Catania Stazione, Tremestieri Etneo, San Giovanni la Punta, Trecastagni, Pedara.".getBytes(StandardCharsets.UTF_8)
         );
     }
 

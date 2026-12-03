@@ -98,7 +98,7 @@ java -cp target\classes com.etnalink.Main
 
 ### Account Demo Precaricati
 
-All'avvio vengono inizializzati automaticamente linee (`LIN-01`, `LIN-02` e `LIN-03` in bozza), autobus (`AA123BB` Standard e `VIP999ZZ` VIP), corse programmate per il giorno successivo, una richiesta on-demand in attesa, documentazione di esempio su `LIN-01` e i seguenti account:
+All'avvio vengono inizializzati automaticamente linee (`LIN-01` Catania - Etna Sud, `LIN-02` Catania - Gravina / Canalicchio, `LIN-03` in bozza, `LIN-04` Catania - Paesi Etnei e `LIN-05` Catania - Misterbianco), autobus (`AA123BB` e `ET456LK` Standard, `VIP999ZZ` VIP), corse programmate per il giorno successivo, una richiesta on-demand in attesa, documentazione di esempio sulle linee attive e i seguenti account:
 
 | Ruolo | Email | Password | Note |
 | :--- | :--- | :--- | :--- |
@@ -106,6 +106,7 @@ All'avvio vengono inizializzati automaticamente linee (`LIN-01`, `LIN-02` e `LIN
 | Ispettore | `ispettore@etnalink.it` | `Isp2026!` | Consultazione prenotazioni e convalida titoli a bordo (`UC4`) |
 | Autista | `autista@etnalink.it` | `Aut2026!` | Giuseppe Verdi (CF: `VRDGPP75C12C351Y`) |
 | Autista | `carmelo.bianchi@etnalink.it` | `Aut2026!` | Carmelo Bianchi (CF: `BNCCRM82D15C351Z`) |
+| Autista | `salvo.russo@etnalink.it` | `Aut2026!` | Salvo Russo (CF: `RSSSLV85M10C351T`) |
 | Viaggiatore | `viaggiatore@etnalink.it` | `Viag2026!` | Marco Polo. Abbonamento attivo su `LIN-01` e prenotazione su `CRS-0001` |
 | Viaggiatore | `anna@etnalink.it` | `Anna2026!` | Anna Marino (Over 65). Biglietto singolo su `CRS-0002` e richiesta on-demand in attesa |
 

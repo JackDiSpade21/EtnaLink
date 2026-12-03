@@ -61,16 +61,66 @@ public class CatalogoAziendale {
         tratte.add(t12);
         linee.add(l1);
 
-        // Linea Urbana L2 (Catania Centro - Acicastello)
-        Linea l2 = new Linea("LIN-02", "Catania - Riviera dei Ciclopi", "URBANA", "ATTIVA");
-        Tratta tu1 = new Tratta("Catania Centro", "Acicastello", 9.0, 0.14);
+        // Linea Urbana L2 (Catania - Gravina / Canalicchio)
+        Linea l2 = new Linea("LIN-02", "Catania - Gravina / Canalicchio", "URBANA", "ATTIVA");
+        Tratta tu1 = new Tratta("Catania (Stazione Centrale)", "Canalicchio", 5.0, 0.14);
+        Tratta tu2 = new Tratta("Catania (Stazione Centrale)", "Gravina di Catania", 8.5, 0.14);
+        tu2.aggiungiFattoreTerritoriale(new FattoreTerritoriale("AREA_URBANA_DENSA", 0.10));
         l2.aggiungiTratta(tu1);
+        l2.aggiungiTratta(tu2);
         tratte.add(tu1);
+        tratte.add(tu2);
         linee.add(l2);
 
         // Linea in bozza L3
         Linea l3 = new Linea("LIN-03", "Circumetnea Rapida", "EXTRAURBANA", "BOZZA");
         linee.add(l3);
+
+        // Linea Extraurbana L4 (Catania - Paesi Etnei: Tremestieri, San Giovanni la Punta, Trecastagni, Pedara)
+        Linea l4 = new Linea("LIN-04", "Catania - Paesi Etnei", "EXTRAURBANA", "ATTIVA");
+        Tratta te1 = new Tratta("Catania", "Tremestieri Etneo", 9.5, 0.15);
+        te1.aggiungiFattoreTerritoriale(new FattoreTerritoriale("AREA_URBANA_DENSA", 0.10));
+
+        Tratta te2 = new Tratta("Tremestieri Etneo", "San Giovanni la Punta", 4.0, 0.15);
+
+        Tratta te3 = new Tratta("San Giovanni la Punta", "Trecastagni", 7.0, 0.16);
+        te3.aggiungiFattoreTerritoriale(new FattoreTerritoriale("PENDENZA_PEDEMONTANA", 0.10));
+
+        Tratta te4 = new Tratta("Trecastagni", "Pedara", 4.5, 0.16);
+        te4.aggiungiFattoreTerritoriale(new FattoreTerritoriale("PENDENZA_PEDEMONTANA", 0.10));
+
+        Tratta te5 = new Tratta("Catania", "Pedara", 18.5, 0.15);
+        te5.aggiungiFattoreTerritoriale(new FattoreTerritoriale("PENDENZA_PEDEMONTANA", 0.10));
+
+        l4.aggiungiTratta(te1);
+        l4.aggiungiTratta(te2);
+        l4.aggiungiTratta(te3);
+        l4.aggiungiTratta(te4);
+        l4.aggiungiTratta(te5);
+        tratte.add(te1);
+        tratte.add(te2);
+        tratte.add(te3);
+        tratte.add(te4);
+        tratte.add(te5);
+        linee.add(l4);
+
+        // Linea Urbana L5 (Catania - Misterbianco)
+        Linea l5 = new Linea("LIN-05", "Catania - Misterbianco", "URBANA", "ATTIVA");
+        Tratta tm1 = new Tratta("Catania (Piazza Stesicoro)", "Nesima", 5.5, 0.14);
+        tm1.aggiungiFattoreTerritoriale(new FattoreTerritoriale("AREA_URBANA_DENSA", 0.10));
+
+        Tratta tm2 = new Tratta("Catania (Piazza Stesicoro)", "Misterbianco", 10.5, 0.14);
+        tm2.aggiungiFattoreTerritoriale(new FattoreTerritoriale("AREA_URBANA_DENSA", 0.10));
+
+        Tratta tm3 = new Tratta("Nesima", "Misterbianco", 5.0, 0.14);
+
+        l5.aggiungiTratta(tm1);
+        l5.aggiungiTratta(tm2);
+        l5.aggiungiTratta(tm3);
+        tratte.add(tm1);
+        tratte.add(tm2);
+        tratte.add(tm3);
+        linee.add(l5);
 
         // Flotta Autobus
         Autobus b1 = new Autobus("AA123BB", "STANDARD", 4);
@@ -101,9 +151,15 @@ public class CatalogoAziendale {
         PoliticaAbbonamento polMese = new PoliticaAbbonamento("POL-MENS-L1", "LIN-01", "MENSILE", 65.0, true, 4, 0);
         PoliticaAbbonamento polSett = new PoliticaAbbonamento("POL-SETT-L1", "LIN-01", "SETTIMANALE", 22.0, false, 2, 0);
         PoliticaAbbonamento polUrbana = new PoliticaAbbonamento("POL-MENS-URB", "LIN-02", "MENSILE", 35.0, false, 0, 60);
+        PoliticaAbbonamento polMeseL4 = new PoliticaAbbonamento("POL-MENS-L4", "LIN-04", "MENSILE", 52.0, true, 4, 0);
+        PoliticaAbbonamento polSettL4 = new PoliticaAbbonamento("POL-SETT-L4", "LIN-04", "SETTIMANALE", 18.0, false, 2, 0);
+        PoliticaAbbonamento polUrbanaL5 = new PoliticaAbbonamento("POL-MENS-L5", "LIN-05", "MENSILE", 32.0, false, 0, 45);
         politicheAbbonamento.add(polMese);
         politicheAbbonamento.add(polSett);
         politicheAbbonamento.add(polUrbana);
+        politicheAbbonamento.add(polMeseL4);
+        politicheAbbonamento.add(polSettL4);
+        politicheAbbonamento.add(polUrbanaL5);
     }
 
     public Utente autenticaUtente(String email, String password) {
